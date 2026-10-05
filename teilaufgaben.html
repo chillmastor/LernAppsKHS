@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="version" content="1.5.0">
+  <title>Textaufgaben: Zerlegen in Teilaufgaben | Mathe Klasse 5/6 | LernApps KHS</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js für Schulsounds -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Schulfreundliche Schriftarten: Fredoka & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .font-sans-ui {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-math {
+      font-family: 'Inter', monospace;
+    }
+    #smartboard-header {
+      transition: all 0.25s ease-in-out;
+    }
+    @keyframes pulse-highlight {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .pulse-attention {
+      animation: pulse-highlight 1.5s ease-in-out infinite;
+    }
+    @keyframes pop-in {
+      0% { transform: scale(0.7); opacity: 0; }
+      75% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: pop-in 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 flex flex-col selection:bg-amber-200">
+
+  <!-- ============================================================== -->
+  <!-- KOMPAKTER & EINKLAPPBARER SMARTBOARD-HEADER                    -->
+  <!-- ============================================================== -->
+  <header id="smartboard-header" class="bg-white/95 backdrop-blur border-b-2 border-slate-200 sticky top-0 z-50 shadow-sm transition-all duration-200">
+    
+    <!-- Obere Zeile: Dashboard-Link, Titel, Timer, Punkte & Menü -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-2 sm:gap-4">
+      
+      <!-- Linke Seite: Dashboard-Link & App-Titel -->
+      <div class="flex items-center gap-2.5">
+        <a href="index.html" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 rounded-xl text-slate-700 font-bold flex items-center gap-1.5 transition text-sm sm:text-base" title="Zurück zum LernApps Dashboard">
+          <span>←</span>
+          <span class="hidden md:inline">Dashboard</span>
+        </a>
+
+        <div class="w-9 h-9 bg-amber-600 text-white rounded-xl flex items-center justify-center font-bold text-xl shadow-sm border border-amber-400 shrink-0">
+          🧩
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-tight">
+            Zerlegen in Teilaufgaben
+          </h1>
+          <p class="text-xs text-slate-500 font-sans-ui font-semibold hidden sm:block">
+            Mathe Klasse 5/6 • Große Textaufgaben Schritt für Schritt knacken
+          </p>
+        </div>
+      </div>
+
+      <!-- Rechte Seite: Timer, Punkte & Einklapp-Schalter -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        
+        <!-- Timer Widget -->
+        <div class="flex items-center bg-slate-50 border-2 border-slate-200 rounded-xl px-2.5 py-1 gap-1.5 shadow-inner">
+          <span class="text-base sm:text-lg cursor-pointer hover:scale-110 transition" onclick="openTimerModal()" title="Timer frei einstellen">⏱️</span>
+          <div id="smartboard-timer-display" onclick="openTimerModal()" class="cursor-pointer hover:bg-amber-50 hover:text-amber-800 rounded-lg px-1.5 py-0.5 font-sans-ui font-black text-slate-800 text-lg sm:text-xl min-w-[58px] text-center tracking-wider transition border border-transparent hover:border-amber-200" title="Klicken, um die Zeit frei einzustellen">
+            05:00
+          </div>
+          
+          <!-- Schnellauswahl & Anpassung -->
+          <div id="header-timer-presets" class="flex items-center gap-1 border-l border-slate-200 pl-1.5">
+            <button onclick="setTimerDuration(180)" class="timer-btn text-xs font-bold bg-white hover:bg-slate-200 border border-slate-300 px-1.5 py-0.5 rounded transition" title="3 Minuten">3m</button>
+            <button onclick="setTimerDuration(300)" class="timer-btn text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded transition" title="5 Minuten">5m</button>
+            <button onclick="setTimerDuration(600)" class="timer-btn text-xs font-bold bg-white hover:bg-slate-200 border border-slate-300 px-1.5 py-0.5 rounded transition" title="10 Minuten">10m</button>
+            <button onclick="adjustTimerSeconds(60)" class="timer-btn text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded transition" title="+1 Minute">+1m</button>
+            <button onclick="adjustTimerSeconds(-60)" class="timer-btn text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-300 px-1.5 py-0.5 rounded transition" title="-1 Minute">-1m</button>
+            <button onclick="openTimerModal()" class="timer-btn text-xs font-bold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded transition flex items-center gap-1" title="Timer frei einstellen">
+              <span>⚙️</span><span class="hidden xl:inline">Stellen</span>
+            </button>
+          </div>
+
+          <!-- Controls -->
+          <button id="timer-toggle-btn" onclick="toggleSmartboardTimer()" class="text-xs bg-amber-600 hover:bg-amber-700 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-sm">
+            Start
+          </button>
+          <button onclick="resetSmartboardTimer()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-1.5 py-1 rounded-lg transition" title="Zurücksetzen">
+            ↺
+          </button>
+        </div>
+
+        <!-- Punkteanzeige -->
+        <div class="bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-xl flex items-center gap-1.5 shadow-sm text-amber-900 font-bold text-xs sm:text-sm">
+          <span>⭐</span>
+          <span id="score-display">0 Punkte</span>
+        </div>
+
+        <!-- Audio Toggle Button -->
+        <button id="audio-btn" onclick="toggleAudio()" class="bg-slate-100 hover:bg-slate-200 p-1.5 rounded-xl border border-slate-300 text-slate-700 text-base transition" title="Ton ein/aus">
+          <span id="audio-icon">🔊</span>
+        </button>
+
+        <!-- Einklapp-Button fürs Smartboard -->
+        <button onclick="toggleHeaderCollapse()" id="header-collapse-btn" class="flex items-center gap-1 bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 text-amber-800 font-bold px-3 py-1 rounded-xl transition text-xs sm:text-sm" title="Header einklappen für maximalen Platz am Smartboard">
+          <span id="collapse-icon">▲</span>
+          <span id="collapse-text" class="hidden sm:inline">Schrumpfen</span>
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Phasen-Navigation für den Frontalunterricht am Smartboard -->
+    <div id="header-phase-nav" class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-2 border-t border-slate-100 overflow-x-auto py-2 transition-all">
+      <button onclick="switchPhase('einstieg')" id="nav-phase-einstieg" class="phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-amber-600 text-white shadow flex items-center gap-2 whitespace-nowrap">
+        <span>🍪</span> 1. Keks-Einstieg (Frau Müller)
+      </button>
+      <button onclick="switchPhase('schritte')" id="nav-phase-schritte" class="phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-white text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <span>🧩</span> 2. Die 6 Zerlegungs-Schritte
+      </button>
+      <button onclick="switchPhase('maschine')" id="nav-phase-maschine" class="phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-white text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <span>⚙️</span> 3. Zerlegungs-Maschine
+      </button>
+      <button onclick="switchPhase('tafel')" id="nav-phase-tafel" class="phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-white text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <span>🚌</span> 4. Tafelaufgabe: Schulausflug
+      </button>
+      <button onclick="switchPhase('training')" id="nav-phase-training" class="phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-white text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <span>🎯</span> 5. Trainingsfälle & Heft
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================================== -->
+  <!-- HAUPTINHALT: DIE 5 UNTERRICHTS-PHASEN                          -->
+  <!-- ============================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
+
+    <!-- ============================================================ -->
+    <!-- PHASE 1: AKTIVIERUNG & IMPULS (DIE KEKS-BÄCKEREI)           -->
+    <!-- ============================================================ -->
+    <section id="phase-einstieg" class="phase-container space-y-8">
+      
+      <!-- Banner -->
+      <div class="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white p-6 sm:p-10 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-4 text-center md:text-left">
+          <span class="inline-block bg-white/20 text-white text-sm font-black px-4 py-1.5 rounded-full uppercase tracking-wider">
+            Detektiv-Strategie Klasse 5/6
+          </span>
+          <h2 class="text-3xl sm:text-5xl font-black tracking-tight">
+            Keine Panik vor großen Sachaufgaben! 🍪
+          </h2>
+          <p class="text-amber-100 text-xl sm:text-2xl font-sans-ui max-w-3xl leading-relaxed">
+            Eine lange Sachaufgabe wirkt oft riesig. Doch der Trick ist kinderleicht: Wir <strong>zerlegen</strong> sie in kleine, mundgerechte Teilaufgaben!
+          </p>
+        </div>
+        <div class="text-7xl sm:text-8xl p-6 bg-white/10 rounded-3xl backdrop-blur shrink-0">
+          🍪
+        </div>
+      </div>
+
+      <!-- Interaktive Entdecker-Szene: Frau Müller backt Kekse -->
+      <div class="bg-white p-6 sm:p-10 rounded-3xl border-2 border-amber-200 shadow-md space-y-8">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+          <div>
+            <span class="bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-black uppercase px-3 py-1 rounded-full">
+              Klassischer Alltagsfall
+            </span>
+            <h3 class="text-2xl sm:text-4xl font-black text-slate-900 mt-2">
+              Aufgabe 1: Frau Müller backt Kekse
+            </h3>
+          </div>
+          <button onclick="resetCookieStory()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition text-base self-start sm:self-auto flex items-center gap-1.5 border border-slate-300">
+            <span>↺</span> Szene neustarten
+          </button>
+        </div>
+
+        <!-- Der Aufgabentext in Großschrift -->
+        <div class="p-6 bg-amber-50/70 border-3 border-amber-300 rounded-3xl text-xl sm:text-3xl text-slate-900 leading-relaxed font-sans-ui shadow-inner">
+          <p class="mb-3">
+            „Frau Müller backt <strong class="bg-amber-200 px-3 py-1 rounded-xl text-amber-950">3 Bleche Kekse</strong>. Auf jedem Blech liegen genau <strong class="bg-amber-200 px-3 py-1 rounded-xl text-amber-950">15 Kekse</strong>. Sie verschenkt danach <strong class="bg-rose-200 text-rose-950 px-3 py-1 rounded-xl">12 Kekse</strong> an ihre Nachbarin.“
+          </p>
+          <div class="pt-2 text-purple-900 font-extrabold flex items-center gap-2">
+            <span>❓</span> Frage: Wie viele Kekse bleiben übrig?
+          </div>
+        </div>
+
+        <!-- Die 3 interaktiven Backbleche (visuelle Mengendarstellung) -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-lg sm:text-xl font-bold text-slate-700">
+              👀 Visuelle Backstube: Klicke auf die Bleche oder den Button unten!
+            </span>
+            <span id="cookie-counter-badge" class="bg-amber-600 text-white font-black text-base px-4 py-1 rounded-xl shadow-sm">
+              Kekse auf den Blechen: 0
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Blech 1 -->
+            <div id="tray-1" class="tray-card p-6 bg-slate-50 border-4 border-dashed border-slate-300 rounded-3xl text-center space-y-3 transition-all duration-300 opacity-40">
+              <div class="text-5xl">♨️</div>
+              <div class="text-2xl font-black text-slate-800">Blech 1</div>
+              <div id="tray-1-detail" class="text-lg sm:text-xl font-sans-ui text-slate-500 font-bold">Noch im Ofen...</div>
+            </div>
+
+            <!-- Blech 2 -->
+            <div id="tray-2" class="tray-card p-6 bg-slate-50 border-4 border-dashed border-slate-300 rounded-3xl text-center space-y-3 transition-all duration-300 opacity-40">
+              <div class="text-5xl">♨️</div>
+              <div class="text-2xl font-black text-slate-800">Blech 2</div>
+              <div id="tray-2-detail" class="text-lg sm:text-xl font-sans-ui text-slate-500 font-bold">Noch im Ofen...</div>
+            </div>
+
+            <!-- Blech 3 -->
+            <div id="tray-3" class="tray-card p-6 bg-slate-50 border-4 border-dashed border-slate-300 rounded-3xl text-center space-y-3 transition-all duration-300 opacity-40">
+              <div class="text-5xl">♨️</div>
+              <div class="text-2xl font-black text-slate-800">Blech 3</div>
+              <div id="tray-3-detail" class="text-lg sm:text-xl font-sans-ui text-slate-500 font-bold">Noch im Ofen...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Steuerungsknopf für Schritt-für-Schritt-Aufdecken -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+          <button id="cookie-story-next-btn" onclick="advanceCookieStory()" class="w-full sm:w-auto px-8 py-5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-black text-xl sm:text-2xl rounded-2xl shadow-xl transition transform active:scale-95 flex items-center justify-center gap-3 pulse-attention">
+            <span>🍪</span> <span id="cookie-btn-text">1. Schritt: Bleche aus dem Ofen holen</span>
+          </button>
+        </div>
+
+        <!-- DIE 2 TEILAUFGABEN (KLEINSCHRITTIGES ERSCHEINEN) -->
+        <div id="cookie-subtasks-container" class="hidden space-y-6 pt-6 border-t-4 border-dashed border-amber-200 animate-pop">
+          
+          <div class="text-center space-y-2">
+            <span class="bg-indigo-100 text-indigo-900 border border-indigo-300 text-base font-black px-4 py-1 rounded-full uppercase">
+              Die Lösung: Zerlegen in 2 mundgerechte Teilaufgaben!
+            </span>
+            <p class="text-slate-600 text-xl font-sans-ui font-semibold">
+              Wir können nicht alles mit einer einzigen Zahl im Kopf rechnen. Deshalb rechnen wir nacheinander:
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Teilaufgabe 1 -->
+            <div id="subtask-card-1" class="p-6 sm:p-8 bg-blue-50 border-4 border-blue-400 rounded-3xl space-y-4 shadow-md transition-all">
+              <div class="flex items-center justify-between">
+                <span class="bg-blue-600 text-white text-base font-black px-3 py-1 rounded-xl">
+                  1. Teilaufgabe
+                </span>
+                <span class="text-3xl">🔢</span>
+              </div>
+              <h4 class="text-2xl font-black text-blue-950">
+                Wie viele Kekse sind es insgesamt?
+              </h4>
+              <p class="text-slate-700 text-lg font-sans-ui">
+                Frau Müller hat 3 Bleche mit je 15 Keksen gebacken.
+              </p>
+              
+              <div class="p-4 bg-white rounded-2xl border-2 border-blue-300 font-math text-2xl sm:text-3xl font-black text-blue-900 text-center shadow-inner">
+                3 · 15 = <span class="bg-blue-100 text-blue-950 px-3 py-0.5 rounded-xl border border-blue-300">45 Kekse</span>
+              </div>
+              
+              <div class="p-3 bg-blue-100/70 border border-blue-300 rounded-xl text-blue-900 font-bold text-center text-base font-sans-ui">
+                💡 Das ist unser <strong>Zwischenergebnis</strong>!
+              </div>
+            </div>
+
+            <!-- Teilaufgabe 2 -->
+            <div id="subtask-card-2" class="p-6 sm:p-8 bg-purple-50 border-4 border-purple-400 rounded-3xl space-y-4 shadow-md transition-all">
+              <div class="flex items-center justify-between">
+                <span class="bg-purple-600 text-white text-base font-black px-3 py-1 rounded-xl">
+                  2. Teilaufgabe
+                </span>
+                <span class="text-3xl">🎁</span>
+              </div>
+              <h4 class="text-2xl font-black text-purple-950">
+                Wie viele Kekse bleiben nach dem Verschenken?
+              </h4>
+              <p class="text-slate-700 text-lg font-sans-ui">
+                Von den 45 Keksen verschenkt sie 12 an die Nachbarin.
+              </p>
+              
+              <div class="p-4 bg-white rounded-2xl border-2 border-purple-300 font-math text-2xl sm:text-3xl font-black text-purple-900 text-center shadow-inner">
+                45 − 12 = <span class="bg-purple-100 text-purple-950 px-3 py-0.5 rounded-xl border border-purple-300">33 Kekse</span>
+              </div>
+              
+              <div class="p-3 bg-purple-100/70 border border-purple-300 rounded-xl text-purple-900 font-bold text-center text-base font-sans-ui">
+                🎯 Das ist unser <strong>Endergebnis</strong>!
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Vollständiger Antwortsatz -->
+          <div id="cookie-answer-banner" class="p-6 bg-emerald-100 border-4 border-emerald-500 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop shadow-lg">
+            <div class="flex items-center gap-4 text-center sm:text-left">
+              <div class="w-16 h-16 bg-emerald-500 text-white rounded-2xl flex items-center justify-center text-4xl shrink-0 shadow">
+                ✍️
+              </div>
+              <div>
+                <span class="text-emerald-900 font-black text-sm uppercase tracking-wider">Antwortsatz für das Heft:</span>
+                <p class="text-2xl sm:text-3xl font-black text-emerald-950 mt-1">
+                  „Frau Müller bleiben am Ende 33 Kekse übrig.“
+                </p>
+              </div>
+            </div>
+            <button onclick="switchPhase('schritte')" class="px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-lg rounded-2xl shadow transition transform active:scale-95 whitespace-nowrap">
+              Weiter zu den 6 Schritten ➔
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PHASE 2: REGELERARBEITUNG (DIE 6 GOLDENEN SCHRITTE)          -->
+    <!-- ============================================================ -->
+    <section id="phase-schritte" class="phase-container space-y-8 hidden">
+      
+      <!-- Banner -->
+      <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 text-white p-6 sm:p-10 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-4 text-center md:text-left">
+          <span class="inline-block bg-white/20 text-white text-sm font-black px-4 py-1.5 rounded-full uppercase tracking-wider">
+            Dein Werkzeugkasten
+          </span>
+          <h2 class="text-3xl sm:text-5xl font-black tracking-tight">
+            Die 6 goldenen Schritte zum Lösen 🧩
+          </h2>
+          <p class="text-blue-100 text-xl sm:text-2xl font-sans-ui max-w-3xl leading-relaxed">
+            Folge immer diesem genauen Plan! Decke Karte für Karte mit der Klasse auf, um die Vorgehensweise Schritt für Schritt zu besprechen.
+          </p>
+        </div>
+        <div class="text-7xl sm:text-8xl p-6 bg-white/10 rounded-3xl backdrop-blur shrink-0">
+          🧭
+        </div>
+      </div>
+
+      <!-- Die 6 interaktiven Schrittkarten (Klick-Aufdecken für Aufmerksamkeit) -->
+      <div class="bg-white p-6 sm:p-10 rounded-3xl border-2 border-slate-200 shadow-md space-y-6">
+        
+        <div class="flex items-center justify-between border-b-2 border-slate-100 pb-4">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">📋</span>
+            <h3 class="text-2xl sm:text-3xl font-black text-slate-900">
+              Der 6-Schritte-Fahrplan
+            </h3>
+          </div>
+          <button onclick="revealAllRuleSteps()" class="px-5 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-2 border-indigo-200 rounded-xl font-bold text-base transition flex items-center gap-2">
+            <span>👀</span> Alle 6 Schritte aufdecken
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          
+          <!-- Schritt 1 -->
+          <div onclick="toggleRuleCard(1)" id="rule-card-1" class="cursor-pointer p-6 rounded-3xl border-4 border-slate-200 bg-slate-50 hover:border-blue-400 hover:bg-blue-50/50 transition-all space-y-3 group shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-2xl font-black shadow">1</span>
+              <span class="text-4xl group-hover:scale-110 transition">📖</span>
+            </div>
+            <h4 class="text-2xl font-black text-slate-900">Aufgabe genau lesen</h4>
+            <div id="rule-content-1" class="hidden space-y-2 pt-2 border-t border-slate-200 font-sans-ui text-lg text-slate-700 animate-pop">
+              <p>Lies die Geschichte mindestens <strong>zweimal in Ruhe</strong> durch.</p>
+              <div class="p-2.5 bg-blue-100 rounded-xl font-bold text-blue-900 text-base">
+                👉 Worum geht es eigentlich in der Situation?
+              </div>
+            </div>
+            <div id="rule-label-1" class="text-sm font-bold text-blue-600 pt-1">Klicken zum Aufdecken ▾</div>
+          </div>
+
+          <!-- Schritt 2 -->
+          <div onclick="toggleRuleCard(2)" id="rule-card-2" class="cursor-pointer p-6 rounded-3xl border-4 border-slate-200 bg-slate-50 hover:border-amber-400 hover:bg-amber-50/50 transition-all space-y-3 group shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 bg-amber-500 text-white rounded-2xl flex items-center justify-center text-2xl font-black shadow">2</span>
+              <span class="text-4xl group-hover:scale-110 transition">🖍️</span>
+            </div>
+            <h4 class="text-2xl font-black text-slate-900">Wichtige Angaben markieren</h4>
+            <div id="rule-content-2" class="hidden space-y-2 pt-2 border-t border-slate-200 font-sans-ui text-lg text-slate-700 animate-pop">
+              <p>Markiere alle <strong>Zahlen mit ihren Einheiten</strong> (z. B. 3 Bleche, 15 Kekse).</p>
+              <div class="p-2.5 bg-amber-100 rounded-xl font-bold text-amber-900 text-base">
+                👉 Achte auf Signalwörter wie „verschenkt“ (−) oder „je“ (·)!
+              </div>
+            </div>
+            <div id="rule-label-2" class="text-sm font-bold text-amber-600 pt-1">Klicken zum Aufdecken ▾</div>
+          </div>
+
+          <!-- Schritt 3 -->
+          <div onclick="toggleRuleCard(3)" id="rule-card-3" class="cursor-pointer p-6 rounded-3xl border-4 border-slate-200 bg-slate-50 hover:border-purple-400 hover:bg-purple-50/50 transition-all space-y-3 group shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 bg-purple-600 text-white rounded-2xl flex items-center justify-center text-2xl font-black shadow">3</span>
+              <span class="text-4xl group-hover:scale-110 transition">❓</span>
+            </div>
+            <h4 class="text-2xl font-black text-slate-900">Frage der Aufgabe verstehen</h4>
+            <div id="rule-content-3" class="hidden space-y-2 pt-2 border-t border-slate-200 font-sans-ui text-lg text-slate-700 animate-pop">
+              <p>Suche das Fragezeichen: <strong>Was soll ich am Ende wissen?</strong></p>
+              <div class="p-2.5 bg-purple-100 rounded-xl font-bold text-purple-900 text-base">
+                👉 Welche Einheit hat das Endergebnis (z. B. Kekse, Euro, Busse)?
+              </div>
+            </div>
+            <div id="rule-label-3" class="text-sm font-bold text-purple-600 pt-1">Klicken zum Aufdecken ▾</div>
+          </div>
+
+          <!-- Schritt 4 -->
+          <div onclick="toggleRuleCard(4)" id="rule-card-4" class="cursor-pointer p-6 rounded-3xl border-4 border-slate-200 bg-slate-50 hover:border-rose-400 hover:bg-rose-50/50 transition-all space-y-3 group shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 bg-rose-600 text-white rounded-2xl flex items-center justify-center text-2xl font-black shadow">4</span>
+              <span class="text-4xl group-hover:scale-110 transition">🧠</span>
+            </div>
+            <h4 class="text-2xl font-black text-slate-900">Teilaufgaben überlegen</h4>
+            <div id="rule-content-4" class="hidden space-y-2 pt-2 border-t border-slate-200 font-sans-ui text-lg text-slate-700 animate-pop">
+              <p>Überlege: <strong>Welche Zahl fehlt mir noch?</strong> Welche Zwischenschritte brauche ich?</p>
+              <div class="p-2.5 bg-rose-100 rounded-xl font-bold text-rose-900 text-base">
+                👉 Formuliere im Kopf kurze Zwischenfragen!
+              </div>
+            </div>
+            <div id="rule-label-4" class="text-sm font-bold text-rose-600 pt-1">Klicken zum Aufdecken ▾</div>
+          </div>
+
+          <!-- Schritt 5 -->
+          <div onclick="toggleRuleCard(5)" id="rule-card-5" class="cursor-pointer p-6 rounded-3xl border-4 border-slate-200 bg-slate-50 hover:border-emerald-400 hover:bg-emerald-50/50 transition-all space-y-3 group shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 bg-emerald-600 text-white rounded-2xl flex items-center justify-center text-2xl font-black shadow">5</span>
+              <span class="text-4xl group-hover:scale-110 transition">🔢</span>
+            </div>
+            <h4 class="text-2xl font-black text-slate-900">Schritt für Schritt rechnen</h4>
+            <div id="rule-content-5" class="hidden space-y-2 pt-2 border-t border-slate-200 font-sans-ui text-lg text-slate-700 animate-pop">
+              <p>Rechne erst <strong>Teilaufgabe 1</strong>, dann <strong>Teilaufgabe 2</strong>.</p>
+              <div class="p-2.5 bg-emerald-100 rounded-xl font-bold text-emerald-900 text-base">
+                👉 Immer Zwischenergebnisse mit Einheiten aufschreiben!
+              </div>
+            </div>
+            <div id="rule-label-5" class="text-sm font-bold text-emerald-600 pt-1">Klicken zum Aufdecken ▾</div>
+          </div>
+
+          <!-- Schritt 6 -->
+          <div onclick="toggleRuleCard(6)" id="rule-card-6" class="cursor-pointer p-6 rounded-3xl border-4 border-slate-200 bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50/50 transition-all space-y-3 group shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 bg-indigo-600 text-white rounded-2xl flex items-center justify-center text-2xl font-black shadow">6</span>
+              <span class="text-4xl group-hover:scale-110 transition">✍️</span>
+            </div>
+            <h4 class="text-2xl font-black text-slate-900">Ergebnisse verbinden & Antwort</h4>
+            <div id="rule-content-6" class="hidden space-y-2 pt-2 border-t border-slate-200 font-sans-ui text-lg text-slate-700 animate-pop">
+              <p>Prüfe: <strong>Passt das Ergebnis zur Frage?</strong> Formuliere einen Antwortsatz.</p>
+              <div class="p-2.5 bg-indigo-100 rounded-xl font-bold text-indigo-900 text-base">
+                👉 Vollständiger Satz mit passender Einheit!
+              </div>
+            </div>
+            <div id="rule-label-6" class="text-sm font-bold text-indigo-600 pt-1">Klicken zum Aufdecken ▾</div>
+          </div>
+
+        </div>
+
+        <!-- DER GOLDENE MERKSATZ (FESTHALTEN FÜR DIE KLASSE) -->
+        <div class="p-6 sm:p-8 bg-amber-100 border-4 border-amber-400 rounded-3xl text-center space-y-3 shadow-md">
+          <div class="inline-block bg-amber-600 text-white text-base font-black px-4 py-1 rounded-full uppercase">
+            Goldene Merke-Regel
+          </div>
+          <p class="text-2xl sm:text-4xl font-black text-amber-950 leading-tight">
+            👉 „Große Aufgaben werden leichter, wenn man sie in kleine Teile zerlegt und Schritt für Schritt löst!“
+          </p>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PHASE 3: DIDAKTISCHES WERKZEUG: ZERLEGUNGS-MASCHINE          -->
+    <!-- ============================================================ -->
+    <section id="phase-maschine" class="phase-container space-y-8 hidden">
+      
+      <!-- Banner -->
+      <div class="bg-gradient-to-r from-teal-700 via-emerald-700 to-green-800 text-white p-6 sm:p-10 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-4 text-center md:text-left">
+          <span class="inline-block bg-white/20 text-white text-sm font-black px-4 py-1.5 rounded-full uppercase tracking-wider">
+            Interaktives Smartboard-Modell
+          </span>
+          <h2 class="text-3xl sm:text-5xl font-black tracking-tight">
+            Die Teilaufgaben-Zerlegungs-Maschine ⚙️
+          </h2>
+          <p class="text-teal-100 text-xl sm:text-2xl font-sans-ui max-w-3xl leading-relaxed">
+            Wähle eine Sachaufgabe aus und schalte die Maschine ein. Sie trennt die Angaben auf und zeigt jeden Rechenschritt einzeln am Smartboard!
+          </p>
+        </div>
+        <div class="text-7xl sm:text-8xl p-6 bg-white/10 rounded-3xl backdrop-blur shrink-0">
+          ⚙️
+        </div>
+      </div>
+
+      <!-- Presets & Konfiguration -->
+      <div class="bg-white p-6 sm:p-10 rounded-3xl border-2 border-slate-200 shadow-md space-y-8">
+        
+        <div class="space-y-3">
+          <label class="block text-xl sm:text-2xl font-black text-slate-900">
+            Wähle ein Aufgaben-Beispiel für die Klasse:
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <button onclick="loadMachinePreset(0)" id="machine-preset-0" class="machine-preset-btn p-4 rounded-2xl border-3 border-emerald-500 bg-emerald-50 text-emerald-950 font-bold text-lg text-left shadow transition">
+              🍪 1. Keks-Bäckerei<br><span class="text-sm text-emerald-800 font-sans-ui font-semibold">3 Bleche à 15 Kekse, 12 weg</span>
+            </button>
+            <button onclick="loadMachinePreset(1)" id="machine-preset-1" class="machine-preset-btn p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-lg text-left transition">
+              🥤 2. Schulkiosk<br><span class="text-sm text-slate-500 font-sans-ui font-semibold">4 Flaschen à 2 €, 20 € Schein</span>
+            </button>
+            <button onclick="loadMachinePreset(2)" id="machine-preset-2" class="machine-preset-btn p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-lg text-left transition">
+              🚴 3. Fahrradtour<br><span class="text-sm text-slate-500 font-sans-ui font-semibold">2 Tage à 35 km, 100 km Ziel</span>
+            </button>
+            <button onclick="loadMachinePreset(3)" id="machine-preset-3" class="machine-preset-btn p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-lg text-left transition">
+              👕 4. Sport-Trikots<br><span class="text-sm text-slate-500 font-sans-ui font-semibold">3 Teams à 11 Trikots + 5 extra</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Aktiver Aufgabentext der Maschine -->
+        <div id="machine-task-box" class="p-6 bg-slate-50 border-3 border-slate-300 rounded-3xl space-y-3 font-sans-ui text-xl sm:text-2xl text-slate-800">
+          <!-- Dynamisch befüllt -->
+        </div>
+
+        <!-- Der visuelle Schritt-Ablauf der Maschine -->
+        <div class="space-y-6">
+          <div class="flex items-center justify-between">
+            <span class="text-lg sm:text-xl font-bold text-slate-600">
+              Stationen der Zerlegungs-Maschine:
+            </span>
+            <button onclick="resetMachine()" class="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-sm border border-slate-300 transition">
+              ↺ Stationen zurücksetzen
+            </button>
+          </div>
+
+          <!-- Kette von Stationen -->
+          <div class="space-y-6">
+            
+            <!-- Station 1: Angaben filtern -->
+            <div id="m-station-1" class="m-station opacity-30 p-6 bg-amber-50 border-3 border-amber-300 rounded-3xl space-y-2 transition-all duration-300">
+              <div class="flex items-center justify-between">
+                <span class="bg-amber-600 text-white font-black text-sm px-3 py-1 rounded-xl uppercase">Station 1: Gegeben & Gesucht filtern</span>
+                <span class="text-2xl">🔍</span>
+              </div>
+              <div id="m-station-1-content" class="text-xl sm:text-2xl font-bold text-amber-950 font-sans-ui pt-1">
+                Warte auf Start...
+              </div>
+            </div>
+
+            <!-- Station 2: Teilaufgabe 1 (Zwischenergebnis) -->
+            <div id="m-station-2" class="m-station opacity-30 p-6 bg-blue-50 border-3 border-blue-300 rounded-3xl space-y-3 transition-all duration-300">
+              <div class="flex items-center justify-between">
+                <span class="bg-blue-600 text-white font-black text-sm px-3 py-1 rounded-xl uppercase">Station 2: Teilaufgabe 1 (Zwischenschritt)</span>
+                <span class="text-2xl">1️⃣</span>
+              </div>
+              <div id="m-station-2-content" class="space-y-2">
+                <div id="m-subtask-1-question" class="text-xl sm:text-2xl font-black text-blue-950 font-sans-ui">
+                  Noch nicht berechnet
+                </div>
+                <div id="m-subtask-1-math" class="p-3 bg-white border-2 border-blue-200 rounded-2xl font-math text-2xl font-black text-blue-800 text-center">
+                  -
+                </div>
+                <div id="m-subtask-1-warning" class="hidden p-2 bg-amber-100 border border-amber-300 rounded-xl text-amber-900 font-bold text-sm text-center">
+                  ⚠️ Achtung: Das ist ein Zwischenergebnis! Wir sind noch nicht fertig!
+                </div>
+              </div>
+            </div>
+
+            <!-- Station 3: Teilaufgabe 2 (Endergebnis) -->
+            <div id="m-station-3" class="m-station opacity-30 p-6 bg-purple-50 border-3 border-purple-300 rounded-3xl space-y-3 transition-all duration-300">
+              <div class="flex items-center justify-between">
+                <span class="bg-purple-600 text-white font-black text-sm px-3 py-1 rounded-xl uppercase">Station 3: Teilaufgabe 2 (Endergebnis)</span>
+                <span class="text-2xl">2️⃣</span>
+              </div>
+              <div id="m-station-3-content" class="space-y-2">
+                <div id="m-subtask-2-question" class="text-xl sm:text-2xl font-black text-purple-950 font-sans-ui">
+                  Noch nicht berechnet
+                </div>
+                <div id="m-subtask-2-math" class="p-3 bg-white border-2 border-purple-200 rounded-2xl font-math text-2xl font-black text-purple-800 text-center">
+                  -
+                </div>
+              </div>
+            </div>
+
+            <!-- Station 4: Antwortsatz -->
+            <div id="m-station-4" class="m-station opacity-30 p-6 bg-emerald-50 border-3 border-emerald-400 rounded-3xl space-y-2 transition-all duration-300">
+              <div class="flex items-center justify-between">
+                <span class="bg-emerald-600 text-white font-black text-sm px-3 py-1 rounded-xl uppercase">Station 4: Sauberer Antwortsatz</span>
+                <span class="text-2xl">🏆</span>
+              </div>
+              <div id="m-station-4-content" class="text-xl sm:text-3xl font-black text-emerald-950 font-sans-ui pt-1">
+                Warte auf Berechnung...
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Steuerungs-Button für die Lehrkraft -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+          <button id="machine-step-btn" onclick="advanceMachine()" class="w-full sm:w-auto px-10 py-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xl sm:text-3xl rounded-3xl shadow-xl transition transform active:scale-95 flex items-center justify-center gap-3 pulse-attention">
+            <span>⚙️</span> <span id="machine-step-btn-text">Maschine starten: Station 1 filtern</span>
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PHASE 4: TAFELAUFGABE: SCHULAUSFLUG (BUSSE BERECHNEN)        -->
+    <!-- ============================================================ -->
+    <section id="phase-tafel" class="phase-container space-y-8 hidden">
+      
+      <!-- Banner -->
+      <div class="bg-gradient-to-r from-sky-700 via-blue-800 to-indigo-900 text-white p-6 sm:p-10 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-4 text-center md:text-left">
+          <span class="inline-block bg-white/20 text-white text-sm font-black px-4 py-1.5 rounded-full uppercase tracking-wider">
+            Gemeinsame Tafel-Fallstudie
+          </span>
+          <h2 class="text-3xl sm:text-5xl font-black tracking-tight">
+            Der große Schulausflug im Reisebus 🚌
+          </h2>
+          <p class="text-sky-100 text-xl sm:text-2xl font-sans-ui max-w-3xl leading-relaxed">
+            Eine echte Herausforderung für die ganze Klasse! Hier reicht eine Rechnung allein nicht aus. Wir zerlegen den Fall in 4 klare Teilaufgaben.
+          </p>
+        </div>
+        <div class="text-7xl sm:text-8xl p-6 bg-white/10 rounded-3xl backdrop-blur shrink-0">
+          🚌
+        </div>
+      </div>
+
+      <!-- Tafel-Arbeitsbereich -->
+      <div class="bg-white p-6 sm:p-10 rounded-3xl border-2 border-slate-200 shadow-md space-y-8">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+          <div>
+            <span class="bg-blue-100 text-blue-900 border border-blue-300 text-xs sm:text-sm font-black uppercase px-3 py-1 rounded-full">
+              Klassen-Musteraufgabe
+            </span>
+            <h3 class="text-2xl sm:text-4xl font-black text-slate-900 mt-2">
+              Wie viele Busse werden gebraucht?
+            </h3>
+          </div>
+          <button onclick="resetBusCase()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition text-base self-start sm:self-auto flex items-center gap-1.5 border border-slate-300">
+            <span>↺</span> Fall neustarten
+          </button>
+        </div>
+
+        <!-- Aufgabenstellung -->
+        <div class="p-6 bg-sky-50/80 border-3 border-sky-300 rounded-3xl text-xl sm:text-2xl text-slate-900 leading-relaxed font-sans-ui shadow-inner space-y-2">
+          <p>
+            „Ein Reisebus hat genau <strong class="bg-sky-200 px-3 py-0.5 rounded-lg text-sky-950 font-black">50 Sitzplätze</strong>. Es fahren <strong class="bg-blue-200 px-3 py-0.5 rounded-lg text-blue-950 font-black">3 Klassen</strong> mit je <strong class="bg-blue-200 px-3 py-0.5 rounded-lg text-blue-950 font-black">28 Kindern</strong> zu einem Ausflug. Außerdem begleiten <strong class="bg-amber-200 text-amber-950 px-3 py-0.5 rounded-lg font-black">5 Lehrer</strong> die Gruppen.“
+          </p>
+          <div class="pt-2 text-purple-900 font-black text-2xl flex items-center gap-2">
+            <span>❓</span> Frage: Wie viele Busse werden gebraucht?
+          </div>
+        </div>
+
+        <!-- Interaktive Bus-Visualisierung & Sitzplatz-Balken -->
+        <div class="space-y-4 bg-slate-50 p-6 rounded-3xl border-2 border-slate-200">
+          <div class="flex items-center justify-between">
+            <span class="text-lg sm:text-xl font-bold text-slate-700">
+              📊 Sitzplatz-Check & Bus-Auslastung:
+            </span>
+            <span id="bus-status-badge" class="bg-slate-200 text-slate-700 font-black text-base px-3 py-1 rounded-xl">
+              Auslastung noch unklar
+            </span>
+          </div>
+
+          <!-- Zwei Busse visuell nebeneinander -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Bus 1 -->
+            <div id="bus-card-1" class="p-5 bg-white border-4 border-slate-200 rounded-3xl space-y-3 opacity-40 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl font-black text-slate-800">🚌 Bus 1 (Max. 50 Sitze)</span>
+                <span id="bus-1-seats" class="text-base font-bold bg-slate-100 px-2.5 py-1 rounded-xl text-slate-600">0 / 50</span>
+              </div>
+              <div class="w-full bg-slate-200 h-6 rounded-full overflow-hidden">
+                <div id="bus-1-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-700" style="width: 0%;"></div>
+              </div>
+              <div id="bus-1-comment" class="text-sm font-bold text-slate-500 font-sans-ui">Noch leer...</div>
+            </div>
+
+            <!-- Bus 2 -->
+            <div id="bus-card-2" class="p-5 bg-white border-4 border-slate-200 rounded-3xl space-y-3 opacity-40 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl font-black text-slate-800">🚌 Bus 2 (Max. 50 Sitze)</span>
+                <span id="bus-2-seats" class="text-base font-bold bg-slate-100 px-2.5 py-1 rounded-xl text-slate-600">0 / 50</span>
+              </div>
+              <div class="w-full bg-slate-200 h-6 rounded-full overflow-hidden">
+                <div id="bus-2-bar" class="h-full bg-amber-500 rounded-full transition-all duration-700" style="width: 0%;"></div>
+              </div>
+              <div id="bus-2-comment" class="text-sm font-bold text-slate-500 font-sans-ui">Noch nicht bestellt...</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Die 4 Tafel-Schritte (Schritt für Schritt aufdecken) -->
+        <div class="space-y-4">
+          
+          <!-- Schritt 1 -->
+          <div id="bus-step-1" class="hidden p-5 bg-blue-50 border-3 border-blue-300 rounded-2xl animate-pop space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="bg-blue-600 text-white font-black text-sm px-3 py-1 rounded-xl uppercase">1. Teilaufgabe: Kinder berechnen</span>
+              <span class="text-2xl font-math text-blue-900 font-black">3 · 28 = 84 Kinder</span>
+            </div>
+            <p class="text-slate-700 text-lg font-sans-ui">
+              3 Klassen mit je 28 Kindern fahren mit: <strong>3 · 28 = 84 Kinder</strong>.
+            </p>
+          </div>
+
+          <!-- Schritt 2 -->
+          <div id="bus-step-2" class="hidden p-5 bg-indigo-50 border-3 border-indigo-300 rounded-2xl animate-pop space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="bg-indigo-600 text-white font-black text-sm px-3 py-1 rounded-xl uppercase">2. Teilaufgabe: Alle Personen zusammen</span>
+              <span class="text-2xl font-math text-indigo-900 font-black">84 + 5 = 89 Personen</span>
+            </div>
+            <p class="text-slate-700 text-lg font-sans-ui">
+              Zu den 84 Kindern kommen 5 Lehrer dazu: <strong>84 + 5 = 89 Personen insgesamt</strong>.
+            </p>
+          </div>
+
+          <!-- Schritt 3 -->
+          <div id="bus-step-3" class="hidden p-5 bg-amber-50 border-3 border-amber-300 rounded-2xl animate-pop space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="bg-amber-600 text-white font-black text-sm px-3 py-1 rounded-xl uppercase">3. Teilaufgabe: Bus-Kapazität prüfen</span>
+              <span class="text-2xl font-math text-amber-900 font-black">1 Bus = 50 Plätze</span>
+            </div>
+            <p class="text-slate-700 text-lg font-sans-ui">
+              Wir wissen: In einen Bus passen genau 50 Personen.
+            </p>
+          </div>
+
+          <!-- Schritt 4 -->
+          <div id="bus-step-4" class="hidden p-5 bg-purple-50 border-3 border-purple-300 rounded-2xl animate-pop space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="bg-purple-600 text-white font-black text-sm px-3 py-1 rounded-xl uppercase">4. Teilaufgabe: Benötigte Busse berechnen</span>
+              <span class="text-2xl font-math text-purple-900 font-black">89 : 50 = 1 Rest 39</span>
+            </div>
+            <div class="p-4 bg-white border-2 border-purple-300 rounded-xl space-y-2 font-sans-ui">
+              <p class="text-xl font-bold text-slate-800">
+                🚨 Achtung, Denkfalle für die Klasse!
+              </p>
+              <p class="text-lg text-slate-700">
+                1 Bus ist voll (50 Plätze). Aber was passiert mit den <strong>restlichen 39 Personen</strong>?<br>
+                Sie dürfen nicht an der Schule bleiben! Sie brauchen einen <strong>zweiten Bus</strong>!
+              </p>
+              <div class="p-3 bg-purple-100 text-purple-950 font-black text-xl rounded-xl text-center">
+                ➔ Man braucht also 2 Busse!
+              </div>
+            </div>
+          </div>
+
+          <!-- Schritt 5: Antwortsatz -->
+          <div id="bus-step-5" class="hidden p-6 bg-emerald-100 border-4 border-emerald-500 rounded-3xl animate-pop flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 bg-emerald-500 text-white rounded-2xl flex items-center justify-center text-4xl shrink-0 shadow">
+                ✍️
+              </div>
+              <div>
+                <span class="text-emerald-900 font-black text-sm uppercase tracking-wider">Antwortsatz für die Tafel:</span>
+                <p class="text-2xl sm:text-3xl font-black text-emerald-950 mt-1">
+                  „Für den Ausflug braucht man 2 Busse.“
+                </p>
+              </div>
+            </div>
+            <button onclick="switchPhase('training')" class="px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-lg rounded-2xl shadow transition transform active:scale-95 whitespace-nowrap">
+              Zu den Trainingsfällen ➔
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Steuerungs-Button für die Tafelaufgabe -->
+        <div class="flex justify-center pt-2">
+          <button id="bus-advance-btn" onclick="advanceBusCase()" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xl rounded-2xl shadow-lg transition transform active:scale-95 flex items-center gap-3 pulse-attention">
+            <span>🚌</span> <span id="bus-btn-text">1. Schritt: Kinder berechnen ➔</span>
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PHASE 5: TRAININGSFÄLLE & REINER SCHÜLER-HEFTAUFSCHRIEB       -->
+    <!-- ============================================================ -->
+    <section id="phase-training" class="phase-container space-y-8 hidden">
+      
+      <!-- Banner -->
+      <div class="bg-gradient-to-r from-purple-700 via-indigo-700 to-pink-700 text-white p-6 sm:p-10 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-4 text-center md:text-left">
+          <span class="inline-block bg-white/20 text-white text-sm font-black px-4 py-1.5 rounded-full uppercase tracking-wider">
+            Plenums-Training & Heft-Übertrag
+          </span>
+          <h2 class="text-3xl sm:text-5xl font-black tracking-tight">
+            Trainingsfälle & Muster-Heft 🎯
+          </h2>
+          <p class="text-purple-100 text-xl sm:text-2xl font-sans-ui max-w-3xl leading-relaxed">
+            Löse 3 typische Sachaufgaben gemeinsam am Smartboard mit der Rechenschritte-Lupe. Am Ende wartet die saubere Muster-Heftseite zum fehlerfreien Abschreiben!
+          </p>
+        </div>
+        <div class="text-7xl sm:text-8xl p-6 bg-white/10 rounded-3xl backdrop-blur shrink-0">
+          🎯
+        </div>
+      </div>
+
+      <!-- Trainingsfälle Container -->
+      <div class="bg-white p-6 sm:p-10 rounded-3xl border-2 border-slate-200 shadow-md space-y-8">
+        
+        <!-- Tab-Leiste für die 3 Trainingsfälle -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b-2 border-slate-100">
+          <button onclick="loadQuizCase(0)" id="quiz-tab-0" class="quiz-tab-btn px-5 py-3 rounded-2xl font-bold text-lg bg-indigo-600 text-white shadow whitespace-nowrap">
+            🏃 Fall 1: Sportfest-Getränke
+          </button>
+          <button onclick="loadQuizCase(1)" id="quiz-tab-1" class="quiz-tab-btn px-5 py-3 rounded-2xl font-bold text-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border-2 border-slate-300 whitespace-nowrap">
+            🚲 Fall 2: Mias Fahrrad
+          </button>
+          <button onclick="loadQuizCase(2)" id="quiz-tab-2" class="quiz-tab-btn px-5 py-3 rounded-2xl font-bold text-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border-2 border-slate-300 whitespace-nowrap">
+            🍎 Fall 3: Projekt-Obstsalat
+          </button>
+        </div>
+
+        <!-- Dynamischer Fall-Inhalt -->
+        <div id="quiz-content-container">
+          <!-- Dynamisch über loadQuizCase() befüllt -->
+        </div>
+
+        <!-- Vor- und Zurück-Knöpfe & Heftaufschrieb-Schalter -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t-2 border-slate-100">
+          <button onclick="prevQuizCase()" id="quiz-prev-btn" class="px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg rounded-2xl border-2 border-slate-300 transition">
+            ← Vorherige Aufgabe
+          </button>
+
+          <!-- Button zum Einblenden des Muster-Heftaufschriebs -->
+          <button onclick="toggleHeftaufschrieb()" id="heftaufschrieb-toggle-btn" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-black text-xl rounded-2xl shadow-xl transition transform active:scale-95 flex items-center gap-3 pulse-attention">
+            <span>📐</span> <span id="heftaufschrieb-btn-text">Muster-Heftaufschrieb anzeigen</span>
+          </button>
+
+          <button onclick="nextQuizCase()" id="quiz-next-btn" class="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-lg rounded-2xl transition shadow-md">
+            Nächste Aufgabe ➔
+          </button>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- MUSTER-HEFTAUFSCHRIEB (KARIERTES MATHE-HEFT LOOK & FEEL)    -->
+        <!-- ========================================================== -->
+        <div id="muster-heftaufschrieb-section" class="hidden pt-6 border-t-4 border-dashed border-indigo-200 space-y-4 animate-pop">
+          
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-3xl">📐</span>
+              <h4 class="text-2xl sm:text-3xl font-black text-slate-900">
+                Muster-Heftseite: So gehört es sauber ins Mathe-Heft!
+              </h4>
+            </div>
+            <span class="bg-indigo-100 text-indigo-900 border border-indigo-300 font-bold px-3 py-1 rounded-full text-sm">
+              Schulheft-Vorlage Klasse 5/6
+            </span>
+          </div>
+
+          <!-- KARIERTES HEFT-BLATT (REIN & AUTHENTISCH WIE IM SCHÜLERHEFT) -->
+          <!-- Keine Meta-Erklärungen, keine Zwischenerklärungen, purer Schüleraufschrieb -->
+          <div class="relative bg-white rounded-3xl border-4 border-slate-300 shadow-2xl p-6 sm:p-12 font-math text-slate-900 text-xl sm:text-2xl leading-relaxed" style="background-image: linear-gradient(to right, #cbd5e1 1px, transparent 1px), linear-gradient(to bottom, #cbd5e1 1px, transparent 1px); background-size: 26px 26px;">
+            
+            <!-- Roter Rand links wie im echten Schulheft -->
+            <div class="absolute left-8 top-0 bottom-0 w-0.5 bg-rose-400 pointer-events-none hidden sm:block"></div>
+
+            <div class="sm:pl-10 space-y-8 text-blue-950 font-bold tracking-wide">
+              
+              <!-- Datum & Fach (Kopfzeile) -->
+              <div class="flex items-center justify-between pb-2 border-b border-slate-400/60">
+                <span class="font-sans-ui text-lg text-slate-700">Mathematik</span>
+                <span class="font-sans-ui text-lg text-slate-700">05.10.2026</span>
+              </div>
+
+              <!-- Überschrift (mit Lineal unterstrichen) -->
+              <div>
+                <span class="text-2xl sm:text-3xl font-black text-blue-950 border-b-2 border-blue-950 pb-0.5 inline-block">
+                  Textaufgaben: Zerlegen in Teilaufgaben
+                </span>
+              </div>
+
+              <!-- ============================================== -->
+              <!-- AUFGABE 1: KEKSE BACKEN                        -->
+              <!-- ============================================== -->
+              <div class="space-y-3">
+                <div class="text-xl sm:text-2xl font-black text-blue-950">Aufgabe 1:</div>
+                
+                <div class="space-y-1 pl-2 sm:pl-4 text-xl sm:text-2xl">
+                  <div><u>Gegeben:</u></div>
+                  <div class="pl-6 space-y-0.5">
+                    <div>3 Bleche mit je 15 Keksen</div>
+                    <div>12 Kekse verschenkt</div>
+                  </div>
+                  <div class="pt-1"><u>Gesucht:</u> Übrig gebliebene Kekse</div>
+                </div>
+
+                <!-- Rechnung (reine Zahlenzeilen, sauber untereinander) -->
+                <div class="space-y-2 pt-2">
+                  <div><u>Rechnung:</u></div>
+                  <div class="pl-6 space-y-1.5 text-2xl sm:text-3xl font-black tracking-wider">
+                    <div>1. Teilaufgabe: &nbsp;3 · 15 Kekse = 45 Kekse</div>
+                    <div>2. Teilaufgabe: 45 Kekse − 12 Kekse = <span class="border-b-4 border-double border-blue-950 px-1">33 Kekse</span></div>
+                  </div>
+                </div>
+
+                <!-- Probe -->
+                <div class="space-y-2 pt-1">
+                  <div><u>Probe:</u></div>
+                  <div class="pl-6 text-xl sm:text-2xl font-black tracking-wider">
+                    <div>33 Kekse + 12 Kekse = 45 Kekse &nbsp;|&nbsp; 45 : 3 = 15 Kekse</div>
+                  </div>
+                </div>
+
+                <!-- Antwortsatz -->
+                <div class="space-y-1 pt-1">
+                  <div><u>Antwort:</u></div>
+                  <div class="pl-6 text-xl sm:text-2xl font-bold font-sans-ui text-blue-950">
+                    Es bleiben 33 Kekse übrig.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Trennlinie mit Bleistift -->
+              <div class="border-b border-slate-300 my-6"></div>
+
+              <!-- ============================================== -->
+              <!-- AUFGABE 2: SCHULAUSFLUG MIT BUSSEN            -->
+              <!-- ============================================== -->
+              <div class="space-y-3">
+                <div class="text-xl sm:text-2xl font-black text-blue-950">Aufgabe 2:</div>
+                
+                <div class="space-y-1 pl-2 sm:pl-4 text-xl sm:text-2xl">
+                  <div><u>Gegeben:</u></div>
+                  <div class="pl-6 space-y-0.5">
+                    <div>3 Klassen mit je 28 Kindern</div>
+                    <div>5 Lehrer</div>
+                    <div>50 Sitzplätze pro Bus</div>
+                  </div>
+                  <div class="pt-1"><u>Gesucht:</u> Anzahl der Busse</div>
+                </div>
+
+                <!-- Rechnung -->
+                <div class="space-y-2 pt-2">
+                  <div><u>Rechnung:</u></div>
+                  <div class="pl-6 space-y-1.5 text-2xl sm:text-3xl font-black tracking-wider">
+                    <div>1. Teilaufgabe: &nbsp;3 · 28 = 84 Kinder</div>
+                    <div>2. Teilaufgabe: 84 + &nbsp;5 = 89 Personen</div>
+                    <div>3. Teilaufgabe: 89 : 50 = 1 Rest 39 Personen ➔ <span class="border-b-4 border-double border-blue-950 px-1">2 Busse</span></div>
+                  </div>
+                </div>
+
+                <!-- Probe -->
+                <div class="space-y-2 pt-1">
+                  <div><u>Probe:</u></div>
+                  <div class="pl-6 text-xl sm:text-2xl font-black tracking-wider">
+                    <div>2 · 50 = 100 Plätze &nbsp;|&nbsp; 100 Plätze > 89 Personen (reicht aus)</div>
+                  </div>
+                </div>
+
+                <!-- Antwortsatz -->
+                <div class="space-y-1 pt-1">
+                  <div><u>Antwort:</u></div>
+                  <div class="pl-6 text-xl sm:text-2xl font-bold font-sans-ui text-blue-950">
+                    Für den Ausflug werden 2 Busse gebraucht.
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: FREIE TIMER-EINSTELLUNG                                 -->
+  <!-- ============================================================== -->
+  <div id="timer-settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-4 border-amber-300 space-y-6 animate-pop">
+      <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-3xl">⏱️</span>
+          <h3 class="text-2xl font-black text-slate-900">Timer einstellen</h3>
+        </div>
+        <button onclick="closeTimerModal()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xl flex items-center justify-center transition">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="text-center">
+          <span class="text-slate-500 font-sans-ui font-semibold text-sm">Aktuell eingestellte Zeit:</span>
+          <div id="modal-timer-current-display" class="font-sans-ui font-black text-4xl text-amber-700 mt-1">
+            05:00
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-700 font-bold mb-1.5 text-base">Minuten direkt eingeben:</label>
+          <div class="flex gap-2">
+            <input type="number" id="custom-timer-input" min="1" max="180" value="5" class="w-full px-4 py-3 border-2 border-slate-300 rounded-xl font-sans-ui font-black text-2xl text-slate-800 text-center focus:border-amber-500 focus:outline-none">
+            <button onclick="applyCustomTimerInput()" class="px-5 py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-lg rounded-xl transition shadow">
+              Setzen
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2">
+          <span class="block text-slate-500 font-sans-ui font-semibold text-xs uppercase tracking-wider">Schnell-Buttons:</span>
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="setModalTimer(120)" class="py-2.5 bg-slate-100 hover:bg-amber-100 hover:text-amber-900 border border-slate-300 rounded-xl font-bold text-base transition">2m</button>
+            <button onclick="setModalTimer(180)" class="py-2.5 bg-slate-100 hover:bg-amber-100 hover:text-amber-900 border border-slate-300 rounded-xl font-bold text-base transition">3m</button>
+            <button onclick="setModalTimer(300)" class="py-2.5 bg-slate-100 hover:bg-amber-100 hover:text-amber-900 border border-slate-300 rounded-xl font-bold text-base transition">5m</button>
+            <button onclick="setModalTimer(600)" class="py-2.5 bg-slate-100 hover:bg-amber-100 hover:text-amber-900 border border-slate-300 rounded-xl font-bold text-base transition">10m</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="adjustModalTimer(60)" class="py-2 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-xl font-bold text-base hover:bg-emerald-100 transition">+1 Minute</button>
+            <button onclick="adjustModalTimer(-60)" class="py-2 bg-rose-50 text-rose-800 border border-rose-300 rounded-xl font-bold text-base hover:bg-rose-100 transition">-1 Minute</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button onclick="startTimerDirectlyFromModal()" class="w-full py-4 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-black text-xl rounded-2xl shadow-lg transition">
+          Übernehmen & Starten ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- JAVASCRIPT: LOGIK, SOUNDS, SMARTBOARD-TIMER & AUFGABEN         -->
+  <!-- ============================================================== -->
+  <script>
+    // -------------------------------------------------------------
+    // SOUND & AUDIO ENGINE (TONE.JS)
+    // -------------------------------------------------------------
+    let audioEnabled = true;
+    let synth = null;
+
+    function initAudio() {
+      try {
+        if (!synth && window.Tone) {
+          synth = new Tone.PolySynth(Tone.Synth).toDestination();
+          synth.volume.value = -8;
+        }
+      } catch (e) {}
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('audio-icon');
+      icon.textContent = audioEnabled ? '🔊' : '🔇';
+      if (audioEnabled) {
+        initAudio();
+        playSound('click');
+      }
+    }
+
+    function playSound(type) {
+      if (!audioEnabled) return;
+      initAudio();
+      try {
+        if (type === 'correct' && synth) {
+          synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n');
+        } else if (type === 'wrong' && synth) {
+          synth.triggerAttackRelease(['F4', 'D4'], '8n');
+        } else if (type === 'click' && synth) {
+          synth.triggerAttackRelease('C4', '16n');
+        } else if (type === 'step' && synth) {
+          synth.triggerAttackRelease(['E4', 'G4'], '16n');
+        } else if (type === 'gong' && synth) {
+          synth.triggerAttackRelease(['C4', 'G4'], '2n');
+        }
+      } catch(e) {}
+    }
+
+    // -------------------------------------------------------------
+    // SMARTBOARD-TIMER
+    // -------------------------------------------------------------
+    let timerDuration = 300;
+    let timerRemaining = 300;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('smartboard-timer-display');
+      display.textContent = formatTime(timerRemaining);
+
+      if (timerRemaining <= 30 && timerRunning) {
+        display.classList.add('text-red-600', 'animate-pulse');
+      } else {
+        display.classList.remove('text-red-600', 'animate-pulse');
+      }
+    }
+
+    function setTimerDuration(seconds) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerDuration = seconds;
+      timerRemaining = seconds;
+      const btn = document.getElementById('timer-toggle-btn');
+      btn.textContent = 'Start';
+      btn.className = 'text-xs bg-amber-600 hover:bg-amber-700 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-sm';
+      updateTimerUI();
+    }
+
+    function toggleSmartboardTimer() {
+      const btn = document.getElementById('timer-toggle-btn');
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = 'Weiter';
+        btn.className = 'text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-sm';
+      } else {
+        if (timerRemaining <= 0) {
+          timerRemaining = timerDuration;
+        }
+        timerRunning = true;
+        btn.textContent = 'Pause';
+        btn.className = 'text-xs bg-red-600 hover:bg-red-700 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-sm';
+        timerInterval = setInterval(() => {
+          if (timerRemaining > 0) {
+            timerRemaining--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            btn.textContent = 'Start';
+            btn.className = 'text-xs bg-amber-600 hover:bg-amber-700 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-sm';
+            playSound('gong');
+            alert('⏱️ Die Zeit für diesen Input ist abgelaufen!');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetSmartboardTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerRemaining = timerDuration;
+      const btn = document.getElementById('timer-toggle-btn');
+      btn.textContent = 'Start';
+      btn.className = 'text-xs bg-amber-600 hover:bg-amber-700 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-sm';
+      updateTimerUI();
+    }
+
+    function adjustTimerSeconds(delta) {
+      let newRemaining = Math.max(10, timerRemaining + delta);
+      timerRemaining = newRemaining;
+      timerDuration = newRemaining;
+      updateTimerUI();
+      playSound('click');
+    }
+
+    function openTimerModal() {
+      playSound('click');
+      const minVal = Math.max(1, Math.round(timerDuration / 60));
+      document.getElementById('custom-timer-input').value = minVal;
+      document.getElementById('modal-timer-current-display').textContent = formatTime(timerRemaining);
+      document.getElementById('timer-settings-modal').classList.remove('hidden');
+    }
+
+    function closeTimerModal() {
+      playSound('click');
+      document.getElementById('timer-settings-modal').classList.add('hidden');
+    }
+
+    function setModalTimer(seconds) {
+      setTimerDuration(seconds);
+      document.getElementById('modal-timer-current-display').textContent = formatTime(seconds);
+      document.getElementById('custom-timer-input').value = Math.round(seconds / 60);
+      playSound('click');
+    }
+
+    function adjustModalTimer(delta) {
+      adjustTimerSeconds(delta);
+      document.getElementById('modal-timer-current-display').textContent = formatTime(timerRemaining);
+      document.getElementById('custom-timer-input').value = Math.max(1, Math.round(timerRemaining / 60));
+    }
+
+    function applyCustomTimerInput() {
+      const val = parseInt(document.getElementById('custom-timer-input').value, 10);
+      if (!isNaN(val) && val > 0 && val <= 180) {
+        setTimerDuration(val * 60);
+        closeTimerModal();
+        playSound('correct');
+      } else {
+        alert('Bitte eine Minutenzahl zwischen 1 und 180 eingeben.');
+      }
+    }
+
+    function startTimerDirectlyFromModal() {
+      closeTimerModal();
+      if (!timerRunning) {
+        toggleSmartboardTimer();
+      }
+    }
+
+    // -------------------------------------------------------------
+    // EINKLAPPBARER HEADER FÜR MAXIMALEN SMARTBOARD-PLATZ
+    // -------------------------------------------------------------
+    let headerCollapsed = false;
+
+    function toggleHeaderCollapse() {
+      headerCollapsed = !headerCollapsed;
+      const nav = document.getElementById('header-phase-nav');
+      const presets = document.getElementById('header-timer-presets');
+      const icon = document.getElementById('collapse-icon');
+      const text = document.getElementById('collapse-text');
+
+      if (headerCollapsed) {
+        nav.classList.add('hidden');
+        presets.classList.add('hidden');
+        icon.textContent = '▼';
+        text.textContent = 'Erweitern';
+        playSound('click');
+      } else {
+        nav.classList.remove('hidden');
+        presets.classList.remove('hidden');
+        icon.textContent = '▲';
+        text.textContent = 'Schrumpfen';
+        playSound('click');
+      }
+    }
+
+    // -------------------------------------------------------------
+    // PUNKTE-SYSTEM
+    // -------------------------------------------------------------
+    let score = 0;
+    function addScore(points) {
+      score += points;
+      document.getElementById('score-display').textContent = `${score} Punkte`;
+    }
+
+    // -------------------------------------------------------------
+    // PHASEN-NAVIGATION
+    // -------------------------------------------------------------
+    const phases = ['einstieg', 'schritte', 'maschine', 'tafel', 'training'];
+
+    function switchPhase(target) {
+      playSound('click');
+      phases.forEach(p => {
+        const sec = document.getElementById('phase-' + p);
+        const navBtn = document.getElementById('nav-phase-' + p);
+        if (p === target) {
+          sec.classList.remove('hidden');
+          navBtn.className = 'phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-amber-600 text-white shadow flex items-center gap-2 whitespace-nowrap';
+        } else {
+          sec.classList.add('hidden');
+          navBtn.className = 'phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-white text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-2 whitespace-nowrap';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // -------------------------------------------------------------
+    // PHASE 1: DIE KEKS-BÄCKEREI (INTERAKTIVES AUFDECKEN)
+    // -------------------------------------------------------------
+    let cookieStep = 0;
+
+    function advanceCookieStory() {
+      cookieStep++;
+      playSound('step');
+
+      const btn = document.getElementById('cookie-story-next-btn');
+      const btnText = document.getElementById('cookie-btn-text');
+      const counter = document.getElementById('cookie-counter-badge');
+
+      if (cookieStep === 1) {
+        // Blech 1 aufdecken
+        const t1 = document.getElementById('tray-1');
+        t1.className = 'tray-card p-6 bg-amber-50 border-4 border-amber-400 rounded-3xl text-center space-y-3 transition-all duration-300 shadow-md animate-pop';
+        document.getElementById('tray-1-detail').innerHTML = '<span class="text-2xl font-black text-amber-900 font-math">15 Kekse 🍪</span>';
+        counter.textContent = 'Kekse auf den Blechen: 15';
+        btnText.textContent = '2. Schritt: Blech 2 herausholen';
+        addScore(10);
+      } else if (cookieStep === 2) {
+        // Blech 2 aufdecken
+        const t2 = document.getElementById('tray-2');
+        t2.className = 'tray-card p-6 bg-amber-50 border-4 border-amber-400 rounded-3xl text-center space-y-3 transition-all duration-300 shadow-md animate-pop';
+        document.getElementById('tray-2-detail').innerHTML = '<span class="text-2xl font-black text-amber-900 font-math">15 Kekse 🍪</span>';
+        counter.textContent = 'Kekse auf den Blechen: 30';
+        btnText.textContent = '3. Schritt: Blech 3 herausholen';
+        addScore(10);
+      } else if (cookieStep === 3) {
+        // Blech 3 aufdecken
+        const t3 = document.getElementById('tray-3');
+        t3.className = 'tray-card p-6 bg-amber-50 border-4 border-amber-400 rounded-3xl text-center space-y-3 transition-all duration-300 shadow-md animate-pop';
+        document.getElementById('tray-3-detail').innerHTML = '<span class="text-2xl font-black text-amber-900 font-math">15 Kekse 🍪</span>';
+        counter.textContent = 'Kekse auf den Blechen: 45 (Fertig gebacken!)';
+        btnText.textContent = '4. Schritt: In 2 Teilaufgaben zerlegen! 🧩';
+        btn.className = 'w-full sm:w-auto px-8 py-5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-black text-xl sm:text-2xl rounded-2xl shadow-xl transition transform active:scale-95 flex items-center justify-center gap-3 pulse-attention';
+        addScore(10);
+      } else if (cookieStep === 4) {
+        // Beide Teilaufgaben einblenden
+        document.getElementById('cookie-subtasks-container').classList.remove('hidden');
+        btn.textContent = 'Fertig zerlegt ✓';
+        btn.disabled = true;
+        btn.className = 'w-full sm:w-auto px-8 py-5 bg-slate-200 text-slate-400 font-bold text-xl rounded-2xl cursor-not-allowed';
+        playSound('correct');
+        addScore(25);
+        confetti({ particleCount: 70, spread: 80 });
+      }
+    }
+
+    function resetCookieStory() {
+      cookieStep = 0;
+      playSound('click');
+      for (let i = 1; i <= 3; i++) {
+        const t = document.getElementById('tray-' + i);
+        t.className = 'tray-card p-6 bg-slate-50 border-4 border-dashed border-slate-300 rounded-3xl text-center space-y-3 transition-all duration-300 opacity-40';
+        document.getElementById(`tray-${i}-detail`).textContent = 'Noch im Ofen...';
+      }
+      document.getElementById('cookie-counter-badge').textContent = 'Kekse auf den Blechen: 0';
+      document.getElementById('cookie-subtasks-container').classList.add('hidden');
+
+      const btn = document.getElementById('cookie-story-next-btn');
+      btn.disabled = false;
+      document.getElementById('cookie-btn-text').textContent = '1. Schritt: Bleche aus dem Ofen holen';
+      btn.className = 'w-full sm:w-auto px-8 py-5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-black text-xl sm:text-2xl rounded-2xl shadow-xl transition transform active:scale-95 flex items-center justify-center gap-3 pulse-attention';
+    }
+
+    // -------------------------------------------------------------
+    // PHASE 2: DIE 6 REGELSCHRITTE
+    // -------------------------------------------------------------
+    function toggleRuleCard(num) {
+      playSound('click');
+      const content = document.getElementById('rule-content-' + num);
+      const label = document.getElementById('rule-label-' + num);
+      if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        label.textContent = 'Aufgedeckt ✓';
+        addScore(10);
+      } else {
+        content.classList.add('hidden');
+        label.textContent = 'Klicken zum Aufdecken ▾';
+      }
+    }
+
+    function revealAllRuleSteps() {
+      playSound('correct');
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById('rule-content-' + i).classList.remove('hidden');
+        document.getElementById('rule-label-' + i).textContent = 'Aufgedeckt ✓';
+      }
+      addScore(30);
+    }
+
+    // -------------------------------------------------------------
+    // PHASE 3: DIE TEILAUFGABEN-ZERLEGUNGS-MASCHINE
+    // -------------------------------------------------------------
+    const machinePresets = [
+      {
+        title: 'Frau Müllers Keks-Bäckerei',
+        text: 'Frau Müller backt <strong>3 Bleche Kekse</strong> mit je <strong>15 Keksen</strong>. Sie verschenkt danach <strong>12 Kekse</strong> an ihre Nachbarin. Frage: Wie viele Kekse bleiben übrig?',
+        filter: 'Gegeben: 3 Bleche, 15 Kekse pro Blech, 12 verschenkt • Gesucht: Übrige Kekse',
+        subtask1: {
+          q: '1. Teilaufgabe: Wie viele Kekse sind es insgesamt?',
+          math: '3 · 15 = 45 Kekse (Zwischenergebnis)'
+        },
+        subtask2: {
+          q: '2. Teilaufgabe: Wie viele Kekse bleiben nach dem Verschenken?',
+          math: '45 − 12 = 33 Kekse (Endergebnis)'
+        },
+        answer: '„Frau Müller bleiben 33 Kekse übrig.“'
+      },
+      {
+        title: 'Einkauf am Schulkiosk',
+        text: 'Lukas kauft für seine Freunde <strong>4 Flaschen Apfelsaft</strong> für je <strong>2 €</strong>. Er bezahlt mit einem <strong>20-Euro-Schein</strong>. Frage: Wie viel Geld bekommt er zurück?',
+        filter: 'Gegeben: 4 Flaschen zu je 2 €, bezahlt mit 20 € • Gesucht: Rückgeld in Euro',
+        subtask1: {
+          q: '1. Teilaufgabe: Wie viel kosten die 4 Flaschen zusammen?',
+          math: '4 · 2 € = 8 € (Zwischensumme für Saft)'
+        },
+        subtask2: {
+          q: '2. Teilaufgabe: Wie viel Rückgeld bleibt vom 20-Euro-Schein?',
+          math: '20 € − 8 € = 12 € (Endergebnis)'
+        },
+        answer: '„Lukas bekommt 12 € Wechselgeld zurück.“'
+      },
+      {
+        title: 'Fahrradtour zum Badesee',
+        text: 'Emma und Timo machen eine Radtour über insgesamt <strong>100 km</strong>. Am 1. Tag fahren sie <strong>35 km</strong> und am 2. Tag noch einmal <strong>35 km</strong>. Frage: Wie viele Kilometer fehlen ihnen noch?',
+        filter: 'Gegeben: 100 km Gesamtstrecke, 2 Tage je 35 km gefahren • Gesucht: Restliche km',
+        subtask1: {
+          q: '1. Teilaufgabe: Wie viele Kilometer sind sie bisher gefahren?',
+          math: '2 · 35 km = 70 km (Gefahrene Zwischenstrecke)'
+        },
+        subtask2: {
+          q: '2. Teilaufgabe: Wie viele Kilometer fehlen noch bis 100 km?',
+          math: '100 km − 70 km = 30 km (Endergebnis)'
+        },
+        answer: '„Ihnen fehlen noch genau 30 Kilometer bis zum Ziel.“'
+      },
+      {
+        title: 'Trikots für das Fußballturnier',
+        text: 'Für das Turnier werden <strong>3 Mannschaften</strong> mit je <strong>11 Spielern</strong> ausgestattet. Zusätzlich bestellt der Trainer <strong>5 Ersatztrikots</strong>. Frage: Wie viele Trikots müssen bestellt werden?',
+        filter: 'Gegeben: 3 Teams mit je 11 Spielern, 5 Reservetrikots • Gesucht: Alle Trikots',
+        subtask1: {
+          q: '1. Teilaufgabe: Wie viele Trikots brauchen die Teams?',
+          math: '3 · 11 = 33 Trikots (Zwischenstand für Teams)'
+        },
+        subtask2: {
+          q: '2. Teilaufgabe: Wie viele Trikots sind es mit den 5 Ersatztrikots?',
+          math: '33 + 5 = 38 Trikots (Endergebnis)'
+        },
+        answer: '„Es müssen insgesamt 38 Trikots bestellt werden.“'
+      }
+    ];
+
+    let currentMachinePreset = 0;
+    let machineStep = 0;
+
+    function loadMachinePreset(idx) {
+      currentMachinePreset = idx;
+      playSound('click');
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById('machine-preset-' + i);
+        if (i === idx) {
+          btn.className = 'machine-preset-btn p-4 rounded-2xl border-3 border-emerald-500 bg-emerald-50 text-emerald-950 font-bold text-lg text-left shadow transition';
+        } else {
+          btn.className = 'machine-preset-btn p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-lg text-left transition';
+        }
+      }
+
+      resetMachine();
+    }
+
+    function resetMachine() {
+      machineStep = 0;
+      const data = machinePresets[currentMachinePreset];
+      document.getElementById('machine-task-box').innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📝</span>
+          <h4 class="text-2xl font-black text-slate-900">${data.title}</h4>
+        </div>
+        <p class="leading-relaxed">${data.text}</p>
+      `;
+
+      for (let i = 1; i <= 4; i++) {
+        const st = document.getElementById('m-station-' + i);
+        st.classList.add('opacity-30');
+        st.classList.remove('shadow-lg', 'scale-105');
+      }
+
+      document.getElementById('m-station-1-content').textContent = 'Warte auf Start...';
+      document.getElementById('m-subtask-1-question').textContent = 'Noch nicht berechnet';
+      document.getElementById('m-subtask-1-math').textContent = '-';
+      document.getElementById('m-subtask-1-warning').classList.add('hidden');
+      document.getElementById('m-subtask-2-question').textContent = 'Noch nicht berechnet';
+      document.getElementById('m-subtask-2-math').textContent = '-';
+      document.getElementById('m-station-4-content').textContent = 'Warte auf Berechnung...';
+
+      const btn = document.getElementById('machine-step-btn');
+      btn.disabled = false;
+      btn.className = 'w-full sm:w-auto px-10 py-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xl sm:text-3xl rounded-3xl shadow-xl transition transform active:scale-95 flex items-center justify-center gap-3 pulse-attention';
+      document.getElementById('machine-step-btn-text').textContent = 'Maschine starten: Station 1 filtern';
+    }
+
+    function advanceMachine() {
+      const data = machinePresets[currentMachinePreset];
+      machineStep++;
+
+      const btn = document.getElementById('machine-step-btn');
+      const text = document.getElementById('machine-step-btn-text');
+
+      if (machineStep === 1) {
+        playSound('step');
+        const s1 = document.getElementById('m-station-1');
+        s1.classList.remove('opacity-30');
+        s1.classList.add('shadow-lg', 'animate-pop');
+        document.getElementById('m-station-1-content').textContent = data.filter;
+        text.textContent = 'Station 2: Teilaufgabe 1 rechnen ➔';
+        addScore(10);
+      } else if (machineStep === 2) {
+        playSound('step');
+        const s2 = document.getElementById('m-station-2');
+        s2.classList.remove('opacity-30');
+        s2.classList.add('shadow-lg', 'animate-pop');
+        document.getElementById('m-subtask-1-question').textContent = data.subtask1.q;
+        document.getElementById('m-subtask-1-math').textContent = data.subtask1.math;
+        document.getElementById('m-subtask-1-warning').classList.remove('hidden');
+        text.textContent = 'Station 3: Teilaufgabe 2 rechnen ➔';
+        addScore(15);
+      } else if (machineStep === 3) {
+        playSound('step');
+        const s3 = document.getElementById('m-station-3');
+        s3.classList.remove('opacity-30');
+        s3.classList.add('shadow-lg', 'animate-pop');
+        document.getElementById('m-subtask-2-question').textContent = data.subtask2.q;
+        document.getElementById('m-subtask-2-math').textContent = data.subtask2.math;
+        text.textContent = 'Station 4: Antwortsatz aufdecken ➔';
+        addScore(15);
+      } else if (machineStep === 4) {
+        playSound('correct');
+        const s4 = document.getElementById('m-station-4');
+        s4.classList.remove('opacity-30');
+        s4.classList.add('shadow-lg', 'animate-pop');
+        document.getElementById('m-station-4-content').textContent = data.answer;
+
+        text.textContent = 'Aufgabe vollständig gelöst ✓';
+        btn.disabled = true;
+        btn.className = 'w-full sm:w-auto px-10 py-5 bg-slate-200 text-slate-400 font-bold text-2xl rounded-3xl cursor-not-allowed';
+        addScore(30);
+        confetti({ particleCount: 80, spread: 80 });
+      }
+    }
+
+    // -------------------------------------------------------------
+    // PHASE 4: TAFELAUFGABE: SCHULAUSFLUG (BUSSE)
+    // -------------------------------------------------------------
+    let busStep = 0;
+
+    function advanceBusCase() {
+      busStep++;
+      playSound('step');
+
+      const btn = document.getElementById('bus-advance-btn');
+      const text = document.getElementById('bus-btn-text');
+
+      if (busStep === 1) {
+        // Schritt 1 einblenden
+        document.getElementById('bus-step-1').classList.remove('hidden');
+        text.textContent = '2. Schritt: Lehrer dazuaddieren ➔';
+        addScore(10);
+      } else if (busStep === 2) {
+        // Schritt 2 einblenden
+        document.getElementById('bus-step-2').classList.remove('hidden');
+        text.textContent = '3. Schritt: Bus-Kapazität prüfen ➔';
+        addScore(10);
+      } else if (busStep === 3) {
+        // Schritt 3 einblenden & Bus 1 füllen
+        document.getElementById('bus-step-3').classList.remove('hidden');
+        
+        const b1 = document.getElementById('bus-card-1');
+        b1.classList.remove('opacity-40');
+        b1.classList.add('border-emerald-500', 'shadow-md', 'animate-pop');
+        document.getElementById('bus-1-seats').textContent = '50 / 50 Voll besetzt!';
+        document.getElementById('bus-1-seats').className = 'text-base font-bold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-xl';
+        document.getElementById('bus-1-bar').style.width = '100%';
+        document.getElementById('bus-1-comment').textContent = '🟢 50 von 89 Personen sitzen in Bus 1';
+
+        document.getElementById('bus-status-badge').textContent = '50 Personen verplant (39 übrig)';
+        document.getElementById('bus-status-badge').className = 'bg-amber-100 text-amber-900 border border-amber-300 font-black text-base px-3 py-1 rounded-xl';
+
+        text.textContent = '4. Schritt: Restliche 39 Personen aufteilen ➔';
+        addScore(15);
+      } else if (busStep === 4) {
+        // Schritt 4 einblenden & Bus 2 füllen
+        document.getElementById('bus-step-4').classList.remove('hidden');
+
+        const b2 = document.getElementById('bus-card-2');
+        b2.classList.remove('opacity-40');
+        b2.classList.add('border-amber-500', 'shadow-md', 'animate-pop');
+        document.getElementById('bus-2-seats').textContent = '39 / 50 Sitze besetzt';
+        document.getElementById('bus-2-seats').className = 'text-base font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-xl';
+        document.getElementById('bus-2-bar').style.width = `${(39 / 50) * 100}%`;
+        document.getElementById('bus-2-comment').textContent = '🟡 39 Personen sitzen in Bus 2 (11 Plätze frei)';
+
+        document.getElementById('bus-status-badge').textContent = 'Alle 89 Personen sitzen! (2 Busse)';
+        document.getElementById('bus-status-badge').className = 'bg-emerald-100 text-emerald-900 border border-emerald-300 font-black text-base px-3 py-1 rounded-xl';
+
+        text.textContent = '5. Schritt: Antwortsatz aufdecken ➔';
+        addScore(20);
+      } else if (busStep === 5) {
+        // Antwortsatz
+        document.getElementById('bus-step-5').classList.remove('hidden');
+        btn.disabled = true;
+        btn.textContent = 'Fall vollständig gelöst ✓';
+        btn.className = 'px-8 py-4 bg-slate-200 text-slate-400 font-bold text-xl rounded-2xl cursor-not-allowed';
+        playSound('correct');
+        addScore(30);
+        confetti({ particleCount: 90, spread: 90 });
+      }
+    }
+
+    function resetBusCase() {
+      busStep = 0;
+      playSound('click');
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById('bus-step-' + i).classList.add('hidden');
+      }
+
+      const b1 = document.getElementById('bus-card-1');
+      b1.className = 'p-5 bg-white border-4 border-slate-200 rounded-3xl space-y-3 opacity-40 transition-all';
+      document.getElementById('bus-1-seats').textContent = '0 / 50';
+      document.getElementById('bus-1-seats').className = 'text-base font-bold bg-slate-100 px-2.5 py-1 rounded-xl text-slate-600';
+      document.getElementById('bus-1-bar').style.width = '0%';
+      document.getElementById('bus-1-comment').textContent = 'Noch leer...';
+
+      const b2 = document.getElementById('bus-card-2');
+      b2.className = 'p-5 bg-white border-4 border-slate-200 rounded-3xl space-y-3 opacity-40 transition-all';
+      document.getElementById('bus-2-seats').textContent = '0 / 50';
+      document.getElementById('bus-2-seats').className = 'text-base font-bold bg-slate-100 px-2.5 py-1 rounded-xl text-slate-600';
+      document.getElementById('bus-2-bar').style.width = '0%';
+      document.getElementById('bus-2-comment').textContent = 'Noch nicht bestellt...';
+
+      document.getElementById('bus-status-badge').textContent = 'Auslastung noch unklar';
+      document.getElementById('bus-status-badge').className = 'bg-slate-200 text-slate-700 font-black text-base px-3 py-1 rounded-xl';
+
+      const btn = document.getElementById('bus-advance-btn');
+      btn.disabled = false;
+      document.getElementById('bus-btn-text').textContent = '1. Schritt: Kinder berechnen ➔';
+      btn.className = 'px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xl rounded-2xl shadow-lg transition transform active:scale-95 flex items-center gap-3 pulse-attention';
+    }
+
+    // -------------------------------------------------------------
+    // PHASE 5: TRAININGSFÄLLE (MIT RECHENSCHRITTE-LUPE)
+    // -------------------------------------------------------------
+    const quizCases = [
+      {
+        title: 'Fall 1: Sportfest-Getränke für die Teams',
+        badge: 'Klasse 5/6 • Basis',
+        story: 'Für das große Schulsportfest kauft Herr Frank <strong class="bg-amber-100 px-2 py-0.5 rounded-lg text-amber-950 font-black">4 Kisten Mineralwasser</strong>. In jeder Kiste befinden sich genau <strong class="bg-amber-100 px-2 py-0.5 rounded-lg text-amber-950 font-black">12 Flaschen</strong>. Nach den Wettkämpfen haben die Schüler <strong class="bg-rose-100 text-rose-950 px-2 py-0.5 rounded-lg font-black">35 Flaschen</strong> ausgetrunken.',
+        question: 'Wie viele Flaschen Wasser bleiben am Ende übrig?',
+        hint: '💡 Tipp: Zerlege die Aufgabe in zwei einfache Fragen: 1. Wie viele Flaschen wurden insgesamt gekauft? 2. Wie viele bleiben nach dem Trinken übrig?',
+        calculationSteps: [
+          { label: '1. Teilaufgabe (Alle Flaschen)', math: '4 · 12 = 48 Flaschen Wasser gekauft' },
+          { label: '2. Teilaufgabe (Nach dem Sportfest)', math: '48 − 35 = 13 Flaschen bleiben übrig' }
+        ],
+        options: [
+          { text: 'A) 13 Flaschen', isCorrect: true, explanation: 'Hervorragend! Erst 4 · 12 = 48 rechnen, dann 48 − 35 = 13 Flaschen. Perfekt zerlegt!' },
+          { text: 'B) 48 Flaschen', isCorrect: false, explanation: 'Achtung: 48 Flaschen ist nur das Zwischenergebnis der 1. Teilaufgabe! Du musst noch die 35 getrunkenen Flaschen abziehen.' },
+          { text: 'C) 23 Flaschen', isCorrect: false, explanation: 'Vorsicht beim Minusrechnen: 48 − 35 ist nicht 23, sondern 13.' }
+        ]
+      },
+      {
+        title: 'Fall 2: Das neue Jugendfahrrad von Mia',
+        badge: 'Klasse 5/6 • Mittel',
+        story: 'Mia spart auf ein schickes Fahrrad für <strong class="bg-purple-100 text-purple-950 px-2 py-0.5 rounded-lg font-black">180 €</strong>. Sie hat bereits <strong class="bg-blue-100 text-blue-950 px-2 py-0.5 rounded-lg font-black">95 €</strong> in ihrer Spardose. Zum Geburtstag schenkt ihr die Oma <strong class="bg-emerald-100 text-emerald-950 px-2 py-0.5 rounded-lg font-black">45 €</strong> und ihr Onkel <strong class="bg-emerald-100 text-emerald-950 px-2 py-0.5 rounded-lg font-black">25 €</strong>.',
+        question: 'Wie viel Geld fehlt Mia jetzt noch für das Fahrrad?',
+        hint: '💡 Tipp: 1. Wie viel Geburtstagsgeld bekommt sie zusammen? 2. Wie viel Geld hat sie damit insgesamt? 3. Wie viel fehlt noch bis 180 €?',
+        calculationSteps: [
+          { label: '1. Teilaufgabe (Geschenkgeld)', math: '45 € + 25 € = 70 € Geschenkgeld' },
+          { label: '2. Teilaufgabe (Mias Gesamtspargeld)', math: '95 € + 70 € = 165 € gespart' },
+          { label: '3. Teilaufgabe (Fehlender Betrag)', math: '180 € − 165 € = 15 € fehlen noch' }
+        ],
+        options: [
+          { text: 'A) 165 €', isCorrect: false, explanation: 'Fast: 165 € ist ihr gesamtes Erspartes! Gesucht ist aber, wie viel Geld ihr noch bis 180 € fehlt (180 € − 165 €).' },
+          { text: 'B) 15 €', isCorrect: true, explanation: 'Klasse gerechnet! Erst Geschenk zusammenzählen (70 €), zum Spargeld addieren (165 €) und vom Preis abziehen: 180 € − 165 € = 15 €!' },
+          { text: 'C) 85 €', isCorrect: false, explanation: 'Falsch: Du hast vergessen, das Geburtstagsgeld von Oma und Onkel dazuzurechnen.' }
+        ]
+      },
+      {
+        title: 'Fall 3: Großer Obstsalat für die Projektwoche',
+        badge: 'Klasse 5/6 • Knobel',
+        story: 'Die Klasse 6a bereitet einen riesigen Obstsalat zu. Sie schneiden <strong class="bg-amber-100 px-2 py-0.5 rounded-lg text-amber-950 font-black">4 Beutel Äpfel</strong> mit je <strong class="bg-amber-100 px-2 py-0.5 rounded-lg text-amber-950 font-black">6 Äpfeln</strong> und <strong class="bg-amber-100 px-2 py-0.5 rounded-lg text-amber-950 font-black">3 Bündel Bananen</strong> mit je <strong class="bg-amber-100 px-2 py-0.5 rounded-lg text-amber-950 font-black">5 Bananen</strong> in eine Schüssel.',
+        question: 'Wie viele Früchte landen insgesamt im Obstsalat?',
+        hint: '💡 Tipp: 1. Teilaufgabe: Wie viele Äpfel sind es? 2. Teilaufgabe: Wie viele Bananen sind es? 3. Teilaufgabe: Alle Früchte zusammenzählen!',
+        calculationSteps: [
+          { label: '1. Teilaufgabe (Äpfel zählen)', math: '4 · 6 = 24 Äpfel' },
+          { label: '2. Teilaufgabe (Bananen zählen)', math: '3 · 5 = 15 Bananen' },
+          { label: '3. Teilaufgabe (Alle Früchte zusammen)', math: '24 + 15 = 39 Früchte insgesamt' }
+        ],
+        options: [
+          { text: 'A) 24 Früchte', isCorrect: false, explanation: 'Das sind nur die Äpfel! Die 15 Bananen müssen auch noch in den Obstsalat.' },
+          { text: 'B) 39 Früchte', isCorrect: true, explanation: 'Super gelöst! 24 Äpfel + 15 Bananen = 39 Früchte in der großen Schüssel!' },
+          { text: 'C) 54 Früchte', isCorrect: false, explanation: 'Falsch: Überprüfe die Rechnungen 4 · 6 = 24 und 3 · 5 = 15. Zusammen sind das 39 Früchte.' }
+        ]
+      }
+    ];
+
+    let currentQuizIndex = 0;
+
+    function loadQuizCase(index) {
+      currentQuizIndex = index;
+      playSound('click');
+
+      for (let i = 0; i < 3; i++) {
+        const tab = document.getElementById('quiz-tab-' + i);
+        if (i === index) {
+          tab.className = 'quiz-tab-btn px-5 py-3 rounded-2xl font-bold text-lg bg-indigo-600 text-white shadow';
+        } else {
+          tab.className = 'quiz-tab-btn px-5 py-3 rounded-2xl font-bold text-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border-2 border-slate-300';
+        }
+      }
+
+      const q = quizCases[index];
+      const container = document.getElementById('quiz-content-container');
+
+      container.innerHTML = `
+        <div class="bg-slate-50 p-6 sm:p-8 rounded-3xl border-2 border-slate-200 space-y-6">
+          <div class="flex items-center justify-between">
+            <span class="bg-purple-100 text-purple-900 border border-purple-200 text-sm font-black uppercase px-3 py-1 rounded-full">
+              ${q.badge}
+            </span>
+            <span class="text-sm font-bold text-slate-400">Aufgabe ${index + 1} von 3</span>
+          </div>
+
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900">${q.title}</h3>
+
+          <div class="bg-white p-6 rounded-2xl border-2 border-slate-200 text-xl sm:text-2xl text-slate-800 leading-relaxed font-sans-ui">
+            ${q.story}
+          </div>
+
+          <div class="bg-purple-100 text-purple-950 p-4 rounded-2xl border-2 border-purple-300 text-xl sm:text-2xl font-black">
+            ❓ Frage: ${q.question}
+          </div>
+
+          <!-- Hilfeknopf & Lupe für den Plenumsunterricht -->
+          <div class="flex items-center gap-3">
+            <button onclick="toggleQuizHint()" id="quiz-hint-btn" class="px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-xl font-bold text-base transition flex items-center gap-2">
+              <span>💡</span> Tipp für die Klasse
+            </button>
+            <button onclick="toggleQuizSteps()" id="quiz-steps-btn" class="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl font-bold text-base transition flex items-center gap-2">
+              <span>🔍</span> Rechenschritte-Lupe einblenden
+            </button>
+          </div>
+
+          <div id="quiz-hint-box" class="hidden p-4 bg-amber-50 border-2 border-amber-300 rounded-2xl text-lg font-bold text-amber-950 font-sans-ui animate-pop">
+            ${q.hint}
+          </div>
+
+          <!-- RECHENSCHRITTE-LUPE (KLEINSCHRITTIGE RECHENZEILEN) -->
+          <div id="quiz-steps-box" class="hidden p-6 bg-white border-4 border-indigo-200 rounded-3xl space-y-3 font-math animate-pop">
+            <div class="text-sm font-sans-ui font-black text-indigo-800 uppercase">🔍 Schrittweise Rechenschritte:</div>
+            ${q.calculationSteps.map(s => `
+              <div class="p-3 bg-indigo-50/70 border-2 border-indigo-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-lg sm:text-xl font-bold">
+                <span class="font-sans-ui text-slate-700 text-base">${s.label}:</span>
+                <span class="font-black text-indigo-900">${s.math}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <label class="block text-xl font-extrabold text-slate-900">
+              Welches Endergebnis ist richtig? (Klicke zum Abstimmen):
+            </label>
+            <div class="space-y-3">
+              ${q.options.map((opt, oIdx) => `
+                <button onclick="handleQuizAnswer(${index}, ${oIdx}, this)" class="quiz-option-btn w-full text-left p-5 bg-white hover:bg-purple-50 border-4 border-slate-200 rounded-2xl text-xl font-math font-extrabold transition shadow-sm">
+                  ${opt.text}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div id="quiz-feedback-box" class="hidden text-xl font-bold p-5 rounded-2xl animate-pop"></div>
+        </div>
+      `;
+
+      document.getElementById('quiz-prev-btn').disabled = index === 0;
+      document.getElementById('quiz-prev-btn').className = index === 0 ? 'px-6 py-3.5 bg-slate-100 text-slate-300 font-bold text-lg rounded-2xl border-2 border-slate-200 cursor-not-allowed' : 'px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg rounded-2xl border-2 border-slate-300 transition';
+      
+      const nextBtn = document.getElementById('quiz-next-btn');
+      if (index === 2) {
+        nextBtn.textContent = 'Diplom feiern 🏆';
+      } else {
+        nextBtn.textContent = 'Nächste Aufgabe ➔';
+      }
+    }
+
+    function toggleQuizHint() {
+      playSound('click');
+      const box = document.getElementById('quiz-hint-box');
+      box.classList.toggle('hidden');
+    }
+
+    function toggleQuizSteps() {
+      playSound('click');
+      const box = document.getElementById('quiz-steps-box');
+      box.classList.toggle('hidden');
+    }
+
+    function handleQuizAnswer(caseIdx, optIdx, btn) {
+      const q = quizCases[caseIdx];
+      const opt = q.options[optIdx];
+      const feedback = document.getElementById('quiz-feedback-box');
+      const stepsBox = document.getElementById('quiz-steps-box');
+
+      document.querySelectorAll('.quiz-option-btn').forEach(b => {
+        b.className = 'quiz-option-btn w-full text-left p-5 bg-white border-4 border-slate-200 rounded-2xl text-xl font-math font-extrabold transition';
+      });
+
+      // Rechenschritte-Lupe automatisch öffnen
+      stepsBox.classList.remove('hidden');
+
+      if (opt.isCorrect) {
+        btn.className = 'quiz-option-btn w-full text-left p-5 bg-emerald-100 border-4 border-emerald-500 rounded-2xl text-xl font-math font-extrabold text-emerald-950 shadow';
+        feedback.className = 'text-xl font-bold p-5 rounded-2xl bg-emerald-100 text-emerald-900 border-2 border-emerald-300 block animate-pop';
+        feedback.innerHTML = `✓ ${opt.explanation}`;
+        playSound('correct');
+        addScore(30);
+        confetti({ particleCount: 60, spread: 70 });
+      } else {
+        btn.className = 'quiz-option-btn w-full text-left p-5 bg-red-100 border-4 border-red-500 rounded-2xl text-xl font-math font-extrabold text-red-950';
+        feedback.className = 'text-xl font-bold p-5 rounded-2xl bg-red-100 text-red-900 border-2 border-red-300 block animate-pop';
+        feedback.innerHTML = `❌ ${opt.explanation}`;
+        playSound('wrong');
+      }
+    }
+
+    function toggleHeftaufschrieb() {
+      playSound('click');
+      const section = document.getElementById('muster-heftaufschrieb-section');
+      const text = document.getElementById('heftaufschrieb-btn-text');
+      if (section.classList.contains('hidden')) {
+        section.classList.remove('hidden');
+        text.textContent = 'Muster-Heftseite einklappen ▲';
+        addScore(20);
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        section.classList.add('hidden');
+        text.textContent = 'Muster-Heftaufschrieb anzeigen';
+      }
+    }
+
+    function prevQuizCase() {
+      if (currentQuizIndex > 0) {
+        loadQuizCase(currentQuizIndex - 1);
+      }
+    }
+
+    function nextQuizCase() {
+      if (currentQuizIndex < 2) {
+        loadQuizCase(currentQuizIndex + 1);
+      } else {
+        playSound('correct');
+        confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 } });
+        alert(`🎉 Fantastisch! Die Klasse hat alle Teilaufgaben geknackt und ${score} Punkte gesammelt! Ihr seid offizielle Zerlegungs-Profis! 🧩🏆`);
+      }
+    }
+
+    // -------------------------------------------------------------
+    // INITIALISIERUNG
+    // -------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      updateTimerUI();
+      loadMachinePreset(0);
+      loadQuizCase(0);
+    });
+  </script>
+</body>
+</html>
