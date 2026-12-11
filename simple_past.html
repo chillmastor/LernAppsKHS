@@ -303,9 +303,6 @@
               <span class="signal">Today</span> I <span class="bg-sky-200 rounded px-1">play</span> football.
             </p>
             <p class="text-slate-600 font-sans-ui text-xl">Heute spiele ich Fußball.</p>
-            <button onclick="speak('Today I play football.')"
-              class="px-4 py-3 bg-white hover:bg-sky-100 border-2 border-sky-200 rounded-xl font-bold text-lg transition active:scale-95">🔈
-              Anhören</button>
           </div>
 
           <!-- Szene 2 -->
@@ -320,9 +317,6 @@
               <span class="signal">Yesterday</span> I play<span class="ed">ed</span> football.
             </p>
             <p class="text-slate-600 font-sans-ui text-xl">Gestern habe ich Fußball gespielt.</p>
-            <button onclick="speak('Yesterday I played football.')"
-              class="px-4 py-3 bg-white hover:bg-emerald-100 border-2 border-emerald-200 rounded-xl font-bold text-lg transition active:scale-95">🔈
-              Anhören</button>
           </div>
 
           <!-- Szene 3 -->
@@ -338,9 +332,6 @@
             </p>
             <p class="text-slate-600 font-sans-ui text-xl">Gestern bin ich ins Kino gegangen.</p>
             <p class="text-orange-800 font-sans-ui text-xl font-bold">go → went ?! 😮</p>
-            <button onclick="speak('Yesterday I went to the cinema.')"
-              class="px-4 py-3 bg-white hover:bg-orange-100 border-2 border-orange-200 rounded-xl font-bold text-lg transition active:scale-95">🔈
-              Anhören</button>
           </div>
         </div>
 
@@ -717,9 +708,6 @@
               <div id="m-sentence"
                 class="text-2xl sm:text-4xl font-black bg-slate-50 border-2 border-slate-200 rounded-2xl px-6 py-4">
               </div>
-              <button onclick="speak(currentVerb ? currentVerb.speak : '')"
-                class="px-5 py-4 bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 rounded-2xl font-bold text-xl transition active:scale-95">🔈
-                Anhören</button>
             </div>
           </div>
 
@@ -811,10 +799,6 @@
             <button onclick="qStep(-1)"
               class="px-5 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xl rounded-2xl transition active:scale-95">
               ← Zurück
-            </button>
-            <button onclick="speak(qExamples[qIndex].speak)"
-              class="px-5 py-4 bg-purple-100 hover:bg-purple-200 border-2 border-purple-300 text-purple-900 font-bold text-xl rounded-2xl transition active:scale-95">
-              🔈 Frage anhören
             </button>
           </div>
           <button onclick="qStep(1)" id="q-next-btn"
@@ -997,7 +981,7 @@
   <!-- ============================================================== -->
   <script>
     // -------------------------------------------------------------
-    // AUDIO ENGINE (Tone.js) & SPRACHAUSGABE (Web Speech API)
+    // AUDIO ENGINE (Tone.js)
     // -------------------------------------------------------------
     let audioEnabled = true;
     let synth = null;
@@ -1049,17 +1033,6 @@
       }
     }
 
-    // Englische Aussprache über die Sprachausgabe des Geräts
-    function speak(text) {
-      if (!text || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-GB';
-      u.rate = 0.85;
-      const voice = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('en'));
-      if (voice) u.voice = voice;
-      window.speechSynthesis.speak(u);
-    }
 
     // -------------------------------------------------------------
     // PUNKTE & KONFETTI
@@ -1347,7 +1320,6 @@
       { base: 'come', type: 'irregular', past: 'came', de: 'kommen', sentence: 'Yesterday my friend <b>came</b> to my house.' },
       { base: 'be', type: 'irregular', past: 'was / were', de: 'sein', sentence: 'Yesterday I <b>was</b> at home. We <b>were</b> tired.' }
     ];
-    machineVerbs.forEach(v => v.speak = v.sentence.replace(/<\/?b>/g, ''));
 
     let currentVerb = null;
     let machineStep = 0; // 0 = Grundform, 1 = abgestimmt, 2 = Form gebaut, 3 = Satz
@@ -1450,7 +1422,6 @@
         s4.classList.add('flex');
         document.getElementById('m-next-btn').classList.add('hidden');
         addScore(5);
-        speak(currentVerb.speak);
       }
     }
 
@@ -1505,7 +1476,6 @@
       setVerbListCell(i, open);
       if (open) {
         addScore(2);
-        speak(`${verbList[i][0]}, ${verbList[i][1]}`);
       }
     }
 
@@ -1522,7 +1492,6 @@
       { label: 'Lisa 🦁', person: 'Lisa', past: 'went', base: 'go', rest: 'to the zoo last Sunday', yes: 'Yes, she did.', no: "No, she didn't.", irregular: true },
       { label: 'you 📺', person: 'you', past: 'watched', base: 'watch', rest: 'TV last night', yes: 'Yes, I did.', no: "No, I didn't.", irregular: false, personStatement: 'You' }
     ];
-    qExamples.forEach(e => e.speak = `Did ${e.person} ${e.base} ${e.rest}? ${e.yes} ${e.no}`);
 
     const qLabels = [
       '📝 Das ist der Aussagesatz in der Vergangenheit.',
@@ -1644,7 +1613,6 @@
         if (!baukastenSolved) addScore(30);
         baukastenSolved = true;
         showFeedback(fb, true, '🌟 Perfekt! <strong>Did you eat pizza yesterday?</strong> – Antwort: <em>Yes, I did.</em> oder <em>No, I didn\'t.</em>');
-        speak('Did you eat pizza yesterday?');
       } else if (words.includes('ate')) {
         playSound('wrong');
         showFeedback(fb, false, '💡 Achtung, Falle! Nach <strong>did</strong> kommt die <strong>Grundform</strong>: <em>eat</em>, nicht <em>ate</em>.');
@@ -1674,14 +1642,12 @@
       el.classList.remove('animate-pop');
       void el.offsetWidth;
       el.classList.add('animate-pop');
-      speak(q);
     }
 
     function interviewAnswer(yes) {
       if (interviewIndex < 0) return;
       playSound('correct');
       addScore(3);
-      speak(yes ? 'Yes, I did.' : "No, I didn't.");
     }
 
     // -------------------------------------------------------------
@@ -1789,7 +1755,6 @@
     // -------------------------------------------------------------
     // INITIALISIERUNG
     // -------------------------------------------------------------
-    if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
     updateTimerDisplay();
     updateRuleProgress();
     renderQ();
