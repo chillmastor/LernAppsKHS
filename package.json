@@ -1,6 +1,6 @@
 {
   "name": "lernapps-khs",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Interaktive Mini-Lern-Apps für den Frontal- und Plenumsunterricht an einer Hauptschule (Smartboard & iPad optimiert)",
   "main": "index.html",
   "scripts": {
@@ -15,6 +15,8 @@
     "smartboard",
     "mathe-apps",
     "deutsch",
+    "englisch",
+    "simple-past",
     "berichte",
     "w-fragen",
     "textaufgaben",

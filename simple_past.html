@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="version" content="1.6.0">
+  <title>Simple Past – Die Vergangenheit | Englisch | LernApps KHS</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js für Schulsounds -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Schulfreundliche Schriftarten: Fredoka & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .font-sans-ui {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-heft {
+      font-family: 'Inter', sans-serif;
+    }
+
+    #smartboard-header {
+      transition: all 0.25s ease-in-out;
+    }
+
+    @keyframes pop-in {
+      0% {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+
+      70% {
+        transform: scale(1.04);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .animate-pop {
+      animation: pop-in 0.3s ease-out forwards;
+    }
+
+    /* Linierter Schulheft-Hintergrund für das Englischheft */
+    .heft-linien {
+      background-color: #fffdf9;
+      background-image: linear-gradient(#93c5fd 1px, transparent 1px);
+      background-size: 100% 40px;
+      line-height: 40px;
+    }
+
+    /* Endung -ed hervorheben */
+    .ed {
+      color: #047857;
+      background: #d1fae5;
+      border-radius: 0.4rem;
+      padding: 0 0.15em;
+      font-weight: 900;
+    }
+
+    /* Unregelmäßige Form hervorheben */
+    .irr {
+      color: #c2410c;
+      background: #ffedd5;
+      border-radius: 0.4rem;
+      padding: 0 0.15em;
+      font-weight: 900;
+    }
+
+    /* did / Fragen = Lila */
+    .did {
+      color: #6b21a8;
+      background: #f3e8ff;
+      border-radius: 0.4rem;
+      padding: 0 0.15em;
+      font-weight: 900;
+    }
+
+    /* Signalwörter = Grün unterstrichen */
+    .signal {
+      color: #15803d;
+      border-bottom: 3px solid #22c55e;
+      font-weight: 800;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-100 min-h-screen text-slate-800 flex flex-col selection:bg-sky-200">
+
+  <!-- ============================================================== -->
+  <!-- SMARTBOARD-HEADER MIT TIMER, PUNKTE & SCHRUMPF-MODUS           -->
+  <!-- ============================================================== -->
+  <header id="smartboard-header"
+    class="bg-white/95 backdrop-blur border-b-2 border-slate-200 sticky top-0 z-50 shadow-sm transition-all duration-200">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-2 sm:gap-4">
+
+      <!-- Linke Seite: Dashboard-Link & App-Titel -->
+      <div class="flex items-center gap-2.5">
+        <a href="index.html"
+          class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 rounded-xl text-slate-700 font-bold flex items-center gap-1.5 transition text-sm sm:text-base"
+          title="Zurück zum LernApps Dashboard">
+          <span>←</span>
+          <span class="hidden md:inline">Dashboard</span>
+        </a>
+
+        <div
+          class="w-9 h-9 bg-sky-600 text-white rounded-xl flex items-center justify-center font-bold text-xl shadow-sm border border-sky-400 shrink-0">
+          ⏳
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-tight">
+            Simple Past
+          </h1>
+          <p class="text-xs text-slate-500 font-sans-ui font-semibold hidden sm:block">
+            Englisch • Die Vergangenheit: regular & irregular verbs, was / were, Fragen mit did
+          </p>
+        </div>
+      </div>
+
+      <!-- Rechte Seite: Timer, Punkte & Einklapp-Schalter -->
+      <div class="flex items-center gap-2 sm:gap-3">
+
+        <!-- Timer Widget -->
+        <div
+          class="flex items-center bg-slate-50 border-2 border-slate-200 rounded-xl px-2.5 py-1 gap-1.5 shadow-inner">
+          <span class="text-base sm:text-lg cursor-pointer hover:scale-110 transition" onclick="openTimerModal()"
+            title="Timer frei einstellen">⏱️</span>
+          <div id="smartboard-timer-display" onclick="openTimerModal()"
+            class="cursor-pointer hover:bg-sky-50 hover:text-sky-700 rounded-lg px-1.5 py-0.5 font-sans-ui font-black text-slate-800 text-lg sm:text-xl min-w-[58px] text-center tracking-wider transition border border-transparent hover:border-sky-200"
+            title="Klicken, um die Zeit frei einzustellen">
+            05:00
+          </div>
+
+          <!-- Schnellauswahl & Anpassung -->
+          <div id="header-timer-presets" class="flex items-center gap-1 border-l border-slate-200 pl-1.5">
+            <button onclick="setTimerDuration(180)"
+              class="timer-btn text-xs font-bold bg-white hover:bg-slate-200 border border-slate-300 px-1.5 py-0.5 rounded transition"
+              title="3 Minuten">3m</button>
+            <button onclick="setTimerDuration(300)"
+              class="timer-btn text-xs font-bold bg-sky-100 text-sky-800 border border-sky-300 px-1.5 py-0.5 rounded transition"
+              title="5 Minuten">5m</button>
+            <button onclick="setTimerDuration(600)"
+              class="timer-btn text-xs font-bold bg-white hover:bg-slate-200 border border-slate-300 px-1.5 py-0.5 rounded transition"
+              title="10 Minuten">10m</button>
+            <button onclick="adjustTimerSeconds(60)"
+              class="timer-btn text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded transition"
+              title="+1 Minute">+1m</button>
+            <button onclick="adjustTimerSeconds(-60)"
+              class="timer-btn text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-300 px-1.5 py-0.5 rounded transition"
+              title="-1 Minute">-1m</button>
+            <button onclick="openTimerModal()"
+              class="timer-btn text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 px-1.5 py-0.5 rounded transition flex items-center gap-1"
+              title="Timer frei einstellen">
+              <span>⚙️</span><span class="hidden xl:inline">Stellen</span>
+            </button>
+          </div>
+
+          <button id="timer-toggle-btn" onclick="toggleSmartboardTimer()"
+            class="text-xs bg-sky-600 hover:bg-sky-700 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-sm">
+            Start
+          </button>
+          <button onclick="resetSmartboardTimer()"
+            class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-1.5 py-1 rounded-lg transition"
+            title="Zurücksetzen">
+            ↺
+          </button>
+        </div>
+
+        <!-- Punkteanzeige -->
+        <div
+          class="bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-xl flex items-center gap-1.5 shadow-sm text-amber-900 font-bold text-xs sm:text-sm transition">
+          <span>⭐</span>
+          <span id="score-display">0 Punkte</span>
+        </div>
+
+        <!-- Audio Toggle Button -->
+        <button id="audio-btn" onclick="toggleAudio()"
+          class="bg-slate-100 hover:bg-slate-200 p-1.5 rounded-xl border border-slate-300 text-slate-700 text-base transition"
+          title="Ton ein/aus">
+          <span id="audio-icon">🔊</span>
+        </button>
+
+        <!-- Einklapp-Button fürs Smartboard -->
+        <button onclick="toggleHeaderCollapse()" id="header-collapse-btn"
+          class="flex items-center gap-1 bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-sky-700 font-bold px-3 py-1 rounded-xl transition text-xs sm:text-sm"
+          title="Header einklappen für maximalen Platz am Smartboard">
+          <span id="collapse-icon">▲</span>
+          <span id="collapse-text" class="hidden sm:inline">Schrumpfen</span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Phasen-Navigation -->
+    <div id="header-phase-nav"
+      class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-2 border-t border-slate-100 overflow-x-auto py-2 transition-all">
+      <button onclick="switchPhase('einstieg')" id="nav-phase-einstieg"
+        class="phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-sky-600 text-white shadow flex items-center gap-2 whitespace-nowrap">
+        <span>🎬</span> 1. Today or yesterday?
+      </button>
+      <button onclick="switchPhase('regeln')" id="nav-phase-regeln"
+        class="phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-white text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <span>🧭</span> 2. Die 6 Regeln
+      </button>
+      <button onclick="switchPhase('maschine')" id="nav-phase-maschine"
+        class="phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-white text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <span>⚙️</span> 3. Verb-Maschine
+      </button>
+      <button onclick="switchPhase('fragen')" id="nav-phase-fragen"
+        class="phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-white text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <span>❓</span> 4. Fragen mit did
+      </button>
+      <button onclick="switchPhase('training')" id="nav-phase-training"
+        class="phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-white text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <span>🎯</span> 5. Übung & Musterheft
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================================== -->
+  <!-- HAUPTINHALT: DIE 5 UNTERRICHTS-PHASEN                          -->
+  <!-- ============================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
+
+    <!-- ============================================================ -->
+    <!-- PHASE 1: EINSTIEG – TODAY OR YESTERDAY?                      -->
+    <!-- ============================================================ -->
+    <section id="phase-einstieg" class="phase-container space-y-8">
+
+      <div
+        class="bg-gradient-to-r from-sky-700 via-blue-700 to-indigo-800 text-white p-6 sm:p-10 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-4 text-center md:text-left">
+          <span
+            class="inline-block bg-white/20 text-white text-sm font-black px-4 py-1.5 rounded-full uppercase tracking-wider">
+            Englisch • Simple Past • Grundlagen
+          </span>
+          <h2 class="text-3xl sm:text-5xl font-black tracking-tight">
+            What did you do yesterday? 🤔
+          </h2>
+          <p class="text-sky-100 text-xl sm:text-2xl font-sans-ui max-w-3xl leading-relaxed">
+            Heute ist heute. Aber wie erzähle ich auf Englisch, was <strong>gestern</strong> passiert ist?
+            Dafür brauchen wir das <strong>Simple Past</strong> – die Vergangenheit.
+          </p>
+        </div>
+        <div class="text-7xl sm:text-8xl p-6 bg-white/10 rounded-3xl backdrop-blur shrink-0">
+          🕰️
+        </div>
+      </div>
+
+      <!-- Szenen-Player -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200 shadow-md space-y-6">
+        <div class="flex items-center justify-between flex-wrap gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              Szenen-Player: Ben erzählt
+            </h3>
+            <p class="text-slate-500 font-sans-ui text-xl mt-1">
+              Deckt Szene für Szene auf. Lest laut vor und vergleicht die Verben!
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="resetScenes()"
+              class="px-4 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg rounded-2xl transition active:scale-95">
+              ↺
+            </button>
+            <button onclick="revealNextScene()" id="scene-next-btn"
+              class="px-6 py-3.5 bg-sky-600 hover:bg-sky-700 text-white font-black text-lg sm:text-xl rounded-2xl shadow-lg transition transform active:scale-95 flex items-center gap-2">
+              <span>Nächste Szene aufdecken</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+          <!-- Szene 1 -->
+          <div id="scene-card-1"
+            class="border-2 border-sky-300 rounded-2xl p-5 bg-sky-50 space-y-3 transition-all duration-300">
+            <div class="flex items-center justify-between">
+              <span class="bg-sky-200 text-sky-900 font-black px-3 py-1 rounded-xl text-base">Szene 1 • TODAY</span>
+              <span class="text-4xl">⚽</span>
+            </div>
+            <p class="text-2xl sm:text-3xl font-black text-slate-900 leading-snug">
+              <span class="signal">Today</span> I <span class="bg-sky-200 rounded px-1">play</span> football.
+            </p>
+            <p class="text-slate-600 font-sans-ui text-xl">Heute spiele ich Fußball.</p>
+            <button onclick="speak('Today I play football.')"
+              class="px-4 py-3 bg-white hover:bg-sky-100 border-2 border-sky-200 rounded-xl font-bold text-lg transition active:scale-95">🔈
+              Anhören</button>
+          </div>
+
+          <!-- Szene 2 -->
+          <div id="scene-card-2"
+            class="border-2 border-slate-200 rounded-2xl p-5 bg-slate-50 space-y-3 opacity-30 transition-all duration-300">
+            <div class="flex items-center justify-between">
+              <span class="bg-emerald-100 text-emerald-800 font-black px-3 py-1 rounded-xl text-base">Szene 2 •
+                YESTERDAY</span>
+              <span class="text-4xl">⚽</span>
+            </div>
+            <p class="text-2xl sm:text-3xl font-black text-slate-900 leading-snug">
+              <span class="signal">Yesterday</span> I play<span class="ed">ed</span> football.
+            </p>
+            <p class="text-slate-600 font-sans-ui text-xl">Gestern habe ich Fußball gespielt.</p>
+            <button onclick="speak('Yesterday I played football.')"
+              class="px-4 py-3 bg-white hover:bg-emerald-100 border-2 border-emerald-200 rounded-xl font-bold text-lg transition active:scale-95">🔈
+              Anhören</button>
+          </div>
+
+          <!-- Szene 3 -->
+          <div id="scene-card-3"
+            class="border-2 border-slate-200 rounded-2xl p-5 bg-slate-50 space-y-3 opacity-30 transition-all duration-300">
+            <div class="flex items-center justify-between">
+              <span class="bg-orange-100 text-orange-800 font-black px-3 py-1 rounded-xl text-base">Szene 3 •
+                YESTERDAY</span>
+              <span class="text-4xl">🎬</span>
+            </div>
+            <p class="text-2xl sm:text-3xl font-black text-slate-900 leading-snug">
+              <span class="signal">Yesterday</span> I <span class="irr">went</span> to the cinema.
+            </p>
+            <p class="text-slate-600 font-sans-ui text-xl">Gestern bin ich ins Kino gegangen.</p>
+            <p class="text-orange-800 font-sans-ui text-xl font-bold">go → went ?! 😮</p>
+            <button onclick="speak('Yesterday I went to the cinema.')"
+              class="px-4 py-3 bg-white hover:bg-orange-100 border-2 border-orange-200 rounded-xl font-bold text-lg transition active:scale-95">🔈
+              Anhören</button>
+          </div>
+        </div>
+
+        <!-- Plenums-Frage -->
+        <div id="scene-question-box"
+          class="hidden bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 p-6 rounded-2xl space-y-4 animate-pop">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">💡</span>
+            <h4 class="text-2xl sm:text-3xl font-black text-amber-950">
+              Plenums-Frage: Was passiert mit den Verben in der Vergangenheit?
+            </h4>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <button onclick="checkEinstiegAnswer(false, this)"
+              class="einstieg-btn p-4 bg-white hover:bg-rose-50 border-2 border-slate-200 hover:border-rose-400 rounded-2xl text-left font-sans-ui text-xl font-bold text-slate-800 transition transform active:scale-95">
+              A) Alle Verben bekommen einfach <strong>-ing</strong> am Ende.
+            </button>
+            <button onclick="checkEinstiegAnswer(true, this)"
+              class="einstieg-btn p-4 bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-400 rounded-2xl text-left font-sans-ui text-xl font-bold text-slate-800 transition transform active:scale-95">
+              B) <em>play</em> bekommt <strong>-ed</strong>. Aber <em>go</em> wird zu einem ganz neuen Wort:
+              <strong>went</strong>.
+            </button>
+          </div>
+          <div id="einstieg-feedback" class="hidden font-sans-ui text-xl font-bold p-4 rounded-xl"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PHASE 2: DIE 5 REGELN (KLICK-AUFDECKEN)                      -->
+    <!-- ============================================================ -->
+    <section id="phase-regeln" class="phase-container hidden space-y-8">
+
+      <div class="flex items-center justify-between flex-wrap gap-4">
+        <div>
+          <span class="text-sm font-black text-sky-700 bg-sky-100 px-3 py-1 rounded-full uppercase">
+            Regeln Schritt für Schritt
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-1">
+            Simple Past in 6 Regeln
+          </h2>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="revealNextRule()" id="rule-next-btn"
+            class="px-5 py-3 bg-sky-600 hover:bg-sky-700 text-white font-black text-lg sm:text-xl rounded-2xl shadow-lg transition active:scale-95">
+            Nächste Regel aufdecken ➔
+          </button>
+          <button onclick="revealAllRules()"
+            class="px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-lg rounded-2xl transition active:scale-95">
+            Alle aufdecken 👀
+          </button>
+          <button onclick="resetRules()"
+            class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg rounded-2xl transition active:scale-95">
+            ↺
+          </button>
+        </div>
+      </div>
+
+      <!-- Fortschrittsbalken -->
+      <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 flex items-center gap-4">
+        <span class="font-black text-xl text-slate-700 whitespace-nowrap" id="rule-progress-text">0 / 6</span>
+        <div class="flex-1 h-5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="rule-progress-bar" class="h-full bg-sky-500 rounded-full transition-all duration-500"
+            style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+
+        <!-- REGEL 1: WANN? -->
+        <div id="rule-card-1" class="rule-card bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex items-center gap-4">
+            <span
+              class="w-14 h-14 shrink-0 rounded-2xl bg-sky-600 text-white text-3xl font-black flex items-center justify-center">1</span>
+            <h3 class="text-2xl sm:text-3xl font-black text-slate-900">
+              Wann benutze ich das Simple Past?
+            </h3>
+            <span class="rule-lock ml-auto text-3xl">🔒</span>
+          </div>
+          <div class="rule-body hidden mt-6 space-y-5 animate-pop">
+            <p class="text-xl sm:text-2xl font-sans-ui text-slate-800">
+              Etwas ist <strong>in der Vergangenheit</strong> passiert – und es ist <strong>vorbei</strong>.
+            </p>
+            <!-- Zeitstrahl -->
+            <div class="relative pt-4 pb-2">
+              <div class="h-3 bg-slate-300 rounded-full"></div>
+              <div class="absolute top-0 left-0 w-[62%] h-11 flex items-start">
+                <div class="mt-4 h-3 w-full bg-emerald-400 rounded-full"></div>
+              </div>
+              <div class="absolute top-1 left-[62%] -translate-x-1/2 flex flex-col items-center">
+                <div class="w-7 h-7 rounded-full bg-sky-600 border-4 border-white shadow"></div>
+              </div>
+              <div class="flex justify-between mt-3 text-xl font-black">
+                <span class="text-emerald-700">⬅ Simple Past (Vergangenheit)</span>
+                <span class="text-sky-700 mr-[30%]">NOW (jetzt)</span>
+              </div>
+            </div>
+            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 space-y-3">
+              <h4 class="text-xl sm:text-2xl font-black text-emerald-900">🚦 Signalwörter</h4>
+              <div class="flex flex-wrap gap-3 text-xl sm:text-2xl font-bold">
+                <span class="bg-white border-2 border-emerald-300 rounded-xl px-4 py-2">yesterday <span
+                    class="text-slate-500 text-lg font-sans-ui">(gestern)</span></span>
+                <span class="bg-white border-2 border-emerald-300 rounded-xl px-4 py-2">last week <span
+                    class="text-slate-500 text-lg font-sans-ui">(letzte Woche)</span></span>
+                <span class="bg-white border-2 border-emerald-300 rounded-xl px-4 py-2">last Sunday <span
+                    class="text-slate-500 text-lg font-sans-ui">(letzten Sonntag)</span></span>
+                <span class="bg-white border-2 border-emerald-300 rounded-xl px-4 py-2">two days ago <span
+                    class="text-slate-500 text-lg font-sans-ui">(vor zwei Tagen)</span></span>
+                <span class="bg-white border-2 border-emerald-300 rounded-xl px-4 py-2">in 2020</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REGEL 2: REGULAR VERBS -->
+        <div id="rule-card-2" class="rule-card bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex items-center gap-4">
+            <span
+              class="w-14 h-14 shrink-0 rounded-2xl bg-emerald-600 text-white text-3xl font-black flex items-center justify-center">2</span>
+            <h3 class="text-2xl sm:text-3xl font-black text-slate-900">
+              Regular verbs (regelmäßige Verben)
+            </h3>
+            <span class="rule-lock ml-auto text-3xl">🔒</span>
+          </div>
+          <div class="rule-body hidden mt-6 space-y-5 animate-pop">
+            <div
+              class="bg-emerald-600 text-white rounded-2xl p-5 text-2xl sm:text-4xl font-black text-center shadow">
+              Verb + <span class="bg-white text-emerald-700 rounded-xl px-3">ed</span>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-2xl sm:text-3xl font-black text-center">
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">play → play<span
+                  class="ed">ed</span></div>
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">watch → watch<span
+                  class="ed">ed</span></div>
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">help → help<span
+                  class="ed">ed</span></div>
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">cook → cook<span
+                  class="ed">ed</span></div>
+            </div>
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-xl sm:text-2xl font-sans-ui">
+              <strong>⚠️ Achtung:</strong> Endet das Verb schon auf <strong>-e</strong>, kommt nur noch
+              <strong>-d</strong> dazu:
+              <span class="font-black font-sans-ui">dance → dance<span class="ed">d</span></span>,
+              <span class="font-black font-sans-ui">live → live<span class="ed">d</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- REGEL 3: IRREGULAR VERBS -->
+        <div id="rule-card-3" class="rule-card bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex items-center gap-4">
+            <span
+              class="w-14 h-14 shrink-0 rounded-2xl bg-orange-500 text-white text-3xl font-black flex items-center justify-center">3</span>
+            <h3 class="text-2xl sm:text-3xl font-black text-slate-900">
+              Irregular verbs (unregelmäßige Verben)
+            </h3>
+            <span class="rule-lock ml-auto text-3xl">🔒</span>
+          </div>
+          <div class="rule-body hidden mt-6 space-y-5 animate-pop">
+            <div class="bg-orange-500 text-white rounded-2xl p-5 text-2xl sm:text-3xl font-black text-center shadow">
+              Kein -ed! Das Verb bekommt eine ganz <u>eigene</u> Form. 📖 Auswendig lernen!
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 text-2xl sm:text-3xl font-black text-center">
+              <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4">go → <span class="irr">went</span>
+              </div>
+              <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4">have → <span
+                  class="irr">had</span></div>
+              <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4">see → <span class="irr">saw</span>
+              </div>
+              <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4">eat → <span class="irr">ate</span>
+              </div>
+              <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4">come → <span
+                  class="irr">came</span></div>
+              <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4">buy → <span
+                  class="irr">bought</span></div>
+            </div>
+            <p class="text-xl sm:text-2xl font-sans-ui text-slate-700">
+              💡 Tipp: Diese Formen stehen in der <strong>Liste der unregelmäßigen Verben</strong> hinten im
+              Englischbuch (2. Spalte).
+            </p>
+          </div>
+        </div>
+
+        <!-- REGEL 4: GLEICHE FORM FÜR ALLE -->
+        <div id="rule-card-4" class="rule-card bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex items-center gap-4">
+            <span
+              class="w-14 h-14 shrink-0 rounded-2xl bg-indigo-600 text-white text-3xl font-black flex items-center justify-center">4</span>
+            <h3 class="text-2xl sm:text-3xl font-black text-slate-900">
+              Eine Form für alle Personen
+            </h3>
+            <span class="rule-lock ml-auto text-3xl">🔒</span>
+          </div>
+          <div class="rule-body hidden mt-6 space-y-5 animate-pop">
+            <p class="text-xl sm:text-2xl font-sans-ui text-slate-800">
+              Im Simple Past ist die Form <strong>immer gleich</strong>. Auch bei <em>he / she / it</em> gibt es
+              <strong>kein -s</strong>! 🎉
+              <span class="text-slate-500">(Nur <em>be</em> ist eine Ausnahme → Regel 6)</span>
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-2xl sm:text-3xl font-black">
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5 space-y-1">
+                <div>I play<span class="ed">ed</span></div>
+                <div>you play<span class="ed">ed</span></div>
+                <div>he / she / it play<span class="ed">ed</span></div>
+                <div>we / you / they play<span class="ed">ed</span></div>
+              </div>
+              <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-5 space-y-1">
+                <div>I <span class="irr">went</span></div>
+                <div>you <span class="irr">went</span></div>
+                <div>he / she / it <span class="irr">went</span></div>
+                <div>we / you / they <span class="irr">went</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REGEL 5: FRAGEN MIT DID -->
+        <div id="rule-card-5" class="rule-card bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex items-center gap-4">
+            <span
+              class="w-14 h-14 shrink-0 rounded-2xl bg-purple-600 text-white text-3xl font-black flex items-center justify-center">5</span>
+            <h3 class="text-2xl sm:text-3xl font-black text-slate-900">
+              Fragen mit <span class="did">did</span>
+            </h3>
+            <span class="rule-lock ml-auto text-3xl">🔒</span>
+          </div>
+          <div class="rule-body hidden mt-6 space-y-5 animate-pop">
+            <div class="grid grid-cols-3 gap-3 text-center text-xl sm:text-3xl font-black">
+              <div class="bg-purple-600 text-white rounded-2xl p-4">Did</div>
+              <div class="bg-sky-100 border-2 border-sky-300 rounded-2xl p-4">+ Person</div>
+              <div class="bg-white border-2 border-slate-300 rounded-2xl p-4">+ Grundform …?</div>
+            </div>
+            <div
+              class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-5 text-2xl sm:text-4xl font-black text-center">
+              <span class="did">Did</span> you <span class="underline decoration-sky-400 decoration-4">play</span>
+              football yesterday?
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-2xl sm:text-3xl font-black text-center">
+              <div class="bg-emerald-100 border-2 border-emerald-300 rounded-2xl p-4">✅ Yes, I <span
+                  class="did">did</span>.</div>
+              <div class="bg-rose-100 border-2 border-rose-300 rounded-2xl p-4">❌ No, I <span
+                  class="did">didn't</span>.</div>
+            </div>
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-xl sm:text-2xl font-sans-ui">
+              <strong>⚠️ Achtung:</strong> <em>did</em> zeigt schon die Vergangenheit. Darum steht das Verb danach in
+              der <strong>Grundform</strong>: <br>
+              <span class="font-black">✅ Did you play …?</span> &nbsp; <span
+                class="font-black text-rose-700 line-through">Did you played …?</span>
+            </div>
+          </div>
+        </div>
+        <!-- REGEL 6: AUSNAHME BE → WAS / WERE -->
+        <div id="rule-card-6" class="rule-card bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex items-center gap-4">
+            <span
+              class="w-14 h-14 shrink-0 rounded-2xl bg-rose-600 text-white text-3xl font-black flex items-center justify-center">6</span>
+            <h3 class="text-2xl sm:text-3xl font-black text-slate-900">
+              Die Ausnahme: be → <span class="irr">was</span> / <span class="irr">were</span>
+            </h3>
+            <span class="rule-lock ml-auto text-3xl">🔒</span>
+          </div>
+          <div class="rule-body hidden mt-6 space-y-5 animate-pop">
+            <p class="text-xl sm:text-2xl font-sans-ui text-slate-800">
+              <em>be</em> (sein) ist besonders: Es hat <strong>zwei</strong> Formen in der Vergangenheit.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-2xl sm:text-3xl font-black">
+              <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 space-y-1">
+                <div class="text-4xl text-rose-700 pb-2">was</div>
+                <div>I <span class="irr">was</span></div>
+                <div>he / she / it <span class="irr">was</span></div>
+              </div>
+              <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 space-y-1">
+                <div class="text-4xl text-rose-700 pb-2">were</div>
+                <div>you <span class="irr">were</span></div>
+                <div>we / they <span class="irr">were</span></div>
+              </div>
+            </div>
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 text-2xl sm:text-3xl font-black space-y-1">
+              <div><span class="signal">Yesterday</span> I <span class="irr">was</span> at home.</div>
+              <div><span class="signal">Last week</span> we <span class="irr">were</span> in London.</div>
+            </div>
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-xl sm:text-2xl font-sans-ui space-y-2">
+              <div><strong>⚠️ Fragen mit was / were – ohne did!</strong> <em>was / were</em> kommt einfach nach vorne:</div>
+              <div class="font-black text-2xl sm:text-3xl">
+                <span class="irr">Were</span> you at home? → Yes, I <span class="irr">was</span>. / No, I <span class="irr">wasn't</span>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PHASE 3: VERB-MASCHINE & VERBLISTE                           -->
+    <!-- ============================================================ -->
+    <section id="phase-maschine" class="phase-container hidden space-y-8">
+
+      <div
+        class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">⚙️</span>
+            <div>
+              <h2 class="text-3xl sm:text-4xl font-black text-white">Die Vergangenheits-Maschine</h2>
+              <p class="text-sky-200 font-sans-ui text-xl">
+                Wählt ein Verb. Stimmt ab: regular oder irregular? Dann baut die Maschine die Vergangenheit.
+              </p>
+            </div>
+          </div>
+          <button onclick="resetMachine()"
+            class="px-4 py-3 bg-sky-800 hover:bg-sky-700 text-white font-bold rounded-xl text-lg transition active:scale-95">
+            ↺ Maschine leeren
+          </button>
+        </div>
+
+        <!-- Verb-Auswahl -->
+        <div id="verb-picker" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 pt-2"></div>
+      </div>
+
+      <!-- Maschine -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-300 shadow-lg space-y-6">
+
+        <div id="machine-empty" class="text-center py-10 text-2xl sm:text-3xl font-bold text-slate-400">
+          👆 Tippt oben ein Verb an!
+        </div>
+
+        <div id="machine-content" class="hidden space-y-6">
+
+          <!-- Schritt 1: Grundform -->
+          <div class="flex flex-col md:flex-row items-center gap-4">
+            <div class="text-lg font-black text-slate-500 uppercase tracking-wider md:w-44 shrink-0">Schritt 1<br
+                class="hidden md:block"> Grundform</div>
+            <div class="flex items-center gap-4 flex-wrap">
+              <div id="m-base"
+                class="text-4xl sm:text-6xl font-black bg-sky-100 border-4 border-sky-300 text-sky-900 rounded-3xl px-8 py-4">
+                play</div>
+              <div id="m-de" class="text-2xl font-sans-ui text-slate-500 font-bold">(spielen)</div>
+            </div>
+          </div>
+
+          <!-- Schritt 2: Abstimmung -->
+          <div class="flex flex-col md:flex-row items-start md:items-center gap-4 border-t border-slate-200 pt-6">
+            <div class="text-lg font-black text-slate-500 uppercase tracking-wider md:w-44 shrink-0">Schritt 2<br
+                class="hidden md:block"> Abstimmung</div>
+            <div class="flex-1 space-y-3 w-full">
+              <p class="text-2xl font-black text-slate-800">Regular oder irregular? Wer meldet sich? 🙋</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="voteMachine('regular', this)"
+                  class="vote-btn p-5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-4 border-emerald-300 text-emerald-900 font-black text-2xl sm:text-3xl transition active:scale-95">
+                  ✅ regular <span class="block text-lg font-sans-ui font-bold">(+ ed)</span>
+                </button>
+                <button onclick="voteMachine('irregular', this)"
+                  class="vote-btn p-5 rounded-2xl bg-orange-50 hover:bg-orange-100 border-4 border-orange-300 text-orange-900 font-black text-2xl sm:text-3xl transition active:scale-95">
+                  📖 irregular <span class="block text-lg font-sans-ui font-bold">(eigene Form)</span>
+                </button>
+              </div>
+              <div id="m-vote-feedback" class="hidden p-4 rounded-2xl font-sans-ui text-xl font-bold"></div>
+            </div>
+          </div>
+
+          <!-- Schritt 3: Form bilden -->
+          <div id="m-step3" class="hidden flex-col md:flex-row items-start md:items-center gap-4 border-t border-slate-200 pt-6">
+            <div class="text-lg font-black text-slate-500 uppercase tracking-wider md:w-44 shrink-0">Schritt 3<br
+                class="hidden md:block"> Form bilden</div>
+            <div id="m-build" class="flex items-center gap-3 flex-wrap text-3xl sm:text-5xl font-black"></div>
+          </div>
+
+          <!-- Schritt 4: Beispielsatz -->
+          <div id="m-step4" class="hidden flex-col md:flex-row items-start md:items-center gap-4 border-t border-slate-200 pt-6">
+            <div class="text-lg font-black text-slate-500 uppercase tracking-wider md:w-44 shrink-0">Schritt 4<br
+                class="hidden md:block"> Satz</div>
+            <div class="flex items-center gap-4 flex-wrap">
+              <div id="m-sentence"
+                class="text-2xl sm:text-4xl font-black bg-slate-50 border-2 border-slate-200 rounded-2xl px-6 py-4">
+              </div>
+              <button onclick="speak(currentVerb ? currentVerb.speak : '')"
+                class="px-5 py-4 bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 rounded-2xl font-bold text-xl transition active:scale-95">🔈
+                Anhören</button>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="m-next-btn" onclick="machineNextStep()"
+              class="hidden px-6 py-4 bg-sky-600 hover:bg-sky-700 text-white font-black text-xl rounded-2xl shadow-lg transition active:scale-95">
+              Nächster Schritt ➔
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Werkzeug 2: Mini-Verbliste zum Abdecken -->
+      <div class="bg-gradient-to-br from-orange-50 to-amber-50 rounded-3xl p-6 sm:p-8 border-2 border-orange-200 shadow-md space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">📖</span>
+            <div>
+              <h3 class="text-2xl sm:text-3xl font-black text-orange-950">Meine Mini-Verbliste (irregular verbs)</h3>
+              <p class="text-orange-800 font-sans-ui text-xl">Wer weiß die Vergangenheit? Erst sagen, dann antippen!</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="revealAllVerbList(true)"
+              class="px-4 py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold text-lg rounded-xl transition active:scale-95">Alle
+              aufdecken</button>
+            <button onclick="revealAllVerbList(false)"
+              class="px-4 py-3 bg-white hover:bg-orange-100 border-2 border-orange-300 text-orange-900 font-bold text-lg rounded-xl transition active:scale-95">Abdecken</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xl sm:text-2xl">
+            <thead>
+              <tr class="text-orange-900 font-black border-b-4 border-orange-300">
+                <th class="p-3">Grundform</th>
+                <th class="p-3">Simple Past</th>
+                <th class="p-3 font-sans-ui">Deutsch</th>
+              </tr>
+            </thead>
+            <tbody id="verb-list-body" class="font-bold"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PHASE 4: FRAGEN MIT DID – FRAGE-WERKSTATT                    -->
+    <!-- ============================================================ -->
+    <section id="phase-fragen" class="phase-container hidden space-y-8">
+
+      <div
+        class="bg-gradient-to-r from-purple-700 via-violet-700 to-indigo-800 text-white p-6 sm:p-8 rounded-3xl shadow-xl flex items-center justify-between gap-4">
+        <div>
+          <span class="text-sm font-black bg-white/20 px-3 py-1 rounded-full uppercase">Gemeinsam am Smartboard</span>
+          <h2 class="text-3xl sm:text-5xl font-black mt-2">Die Frage-Werkstatt 🔧</h2>
+          <p class="text-purple-100 font-sans-ui text-xl sm:text-2xl max-w-3xl mt-1">
+            Aus einem Satz wird eine Frage – Schritt für Schritt. Und dann antworten wir kurz: <strong>Yes, I did. / No,
+              I didn't.</strong>
+          </p>
+        </div>
+        <div class="text-6xl sm:text-7xl p-4 bg-white/10 rounded-2xl hidden md:block">❓</div>
+      </div>
+
+      <!-- Frage-Werkstatt -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200 shadow-md space-y-6">
+        <div class="flex items-center justify-between flex-wrap gap-3 border-b border-slate-200 pb-4">
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900">Vom Satz zur Frage</h3>
+          <div class="flex gap-2 flex-wrap" id="q-example-tabs"></div>
+        </div>
+
+        <!-- Schritt-Erklärung -->
+        <div id="q-step-label"
+          class="text-xl sm:text-2xl font-sans-ui font-bold text-purple-900 bg-purple-50 border-2 border-purple-200 rounded-2xl p-4">
+        </div>
+
+        <!-- Satz-Bühne -->
+        <div id="q-stage"
+          class="min-h-[110px] p-5 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl flex flex-wrap items-center gap-3 text-3xl sm:text-5xl font-black">
+        </div>
+
+        <!-- Kurzantworten -->
+        <div id="q-answers" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 text-2xl sm:text-4xl font-black text-center animate-pop">
+          <div id="q-yes" class="bg-emerald-100 border-4 border-emerald-300 rounded-2xl p-5"></div>
+          <div id="q-no" class="bg-rose-100 border-4 border-rose-300 rounded-2xl p-5"></div>
+        </div>
+
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="flex gap-2">
+            <button onclick="qStep(-1)"
+              class="px-5 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xl rounded-2xl transition active:scale-95">
+              ← Zurück
+            </button>
+            <button onclick="speak(qExamples[qIndex].speak)"
+              class="px-5 py-4 bg-purple-100 hover:bg-purple-200 border-2 border-purple-300 text-purple-900 font-bold text-xl rounded-2xl transition active:scale-95">
+              🔈 Frage anhören
+            </button>
+          </div>
+          <button onclick="qStep(1)" id="q-next-btn"
+            class="px-6 py-4 bg-purple-600 hover:bg-purple-700 text-white font-black text-xl rounded-2xl shadow-lg transition active:scale-95">
+            Nächster Schritt ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- Frage-Baukasten -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200 shadow-md space-y-6">
+        <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-200 pb-3">
+          <div>
+            <h3 class="text-2xl sm:text-3xl font-black text-slate-900">Frage-Baukasten 🧩</h3>
+            <p class="text-slate-500 font-sans-ui text-xl">
+              Baut die Frage: <em>„Hast du gestern Pizza gegessen?“</em> – Vorsicht, ein Baustein ist eine Falle!
+            </p>
+          </div>
+          <button onclick="resetBaukasten()"
+            class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg rounded-xl transition active:scale-95">
+            ↺ Neu anordnen
+          </button>
+        </div>
+
+        <div id="baukasten-pool" class="flex flex-wrap gap-3"></div>
+
+        <div id="baukasten-result"
+          class="min-h-[80px] p-4 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl flex flex-wrap items-center gap-2 text-2xl sm:text-4xl font-black text-slate-900">
+        </div>
+
+        <div id="baukasten-check-box" class="hidden animate-pop">
+          <button onclick="checkBaukasten()"
+            class="w-full py-4 bg-purple-600 hover:bg-purple-700 text-white font-black text-xl rounded-2xl shadow-lg transition active:scale-95">
+            Frage überprüfen ✔️
+          </button>
+        </div>
+        <div id="baukasten-feedback" class="hidden p-4 rounded-2xl font-sans-ui text-xl font-bold"></div>
+      </div>
+
+      <!-- Klassen-Interview -->
+      <div class="bg-gradient-to-br from-sky-50 to-indigo-50 rounded-3xl p-6 sm:p-8 border-2 border-sky-200 shadow-md space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">🎤</span>
+            <div>
+              <h3 class="text-2xl sm:text-3xl font-black text-sky-950">Klassen-Interview</h3>
+              <p class="text-sky-800 font-sans-ui text-xl">Ein Kind liest die Frage vor, ein anderes antwortet ehrlich!</p>
+            </div>
+          </div>
+          <button onclick="nextInterview()"
+            class="px-6 py-4 bg-sky-600 hover:bg-sky-700 text-white font-black text-xl rounded-2xl shadow-lg transition active:scale-95">
+            🎲 Neue Frage
+          </button>
+        </div>
+        <div id="interview-question"
+          class="bg-white border-4 border-purple-300 rounded-2xl p-6 text-3xl sm:text-5xl font-black text-center text-slate-900">
+          Tippt auf „Neue Frage“ 🎲
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-2xl sm:text-3xl font-black text-center">
+          <button onclick="interviewAnswer(true)"
+            class="p-5 bg-emerald-100 hover:bg-emerald-200 border-4 border-emerald-300 rounded-2xl transition active:scale-95">✅
+            Yes, I <span class="did">did</span>.</button>
+          <button onclick="interviewAnswer(false)"
+            class="p-5 bg-rose-100 hover:bg-rose-200 border-4 border-rose-300 rounded-2xl transition active:scale-95">❌
+            No, I <span class="did">didn't</span>.</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PHASE 5: ÜBUNGEN & MUSTER-HEFTAUFSCHRIEB                     -->
+    <!-- ============================================================ -->
+    <section id="phase-training" class="phase-container hidden space-y-8">
+
+      <div class="flex items-center justify-between flex-wrap gap-4">
+        <div>
+          <span class="text-sm font-black text-purple-700 bg-purple-100 px-3 py-1 rounded-full uppercase">
+            Plenums-Training & Transfer
+          </span>
+          <h2 class="text-3xl sm:text-5xl font-black text-slate-900 mt-1">
+            6 Trainingsfälle & der Heftaufschrieb
+          </h2>
+        </div>
+        <button onclick="toggleHeftaufschrieb()"
+          class="px-6 py-3.5 bg-sky-100 hover:bg-sky-200 text-sky-950 border-2 border-sky-300 font-black text-lg sm:text-xl rounded-2xl transition flex items-center gap-2 shadow-sm active:scale-95">
+          <span>📖</span>
+          <span id="heftaufschrieb-btn-text">Muster-Heftaufschrieb anzeigen</span>
+        </button>
+      </div>
+
+      <div id="training-cases" class="space-y-6"></div>
+
+      <!-- MUSTER-HEFTAUFSCHRIEB (STRIKT PUR) -->
+      <div id="muster-heftaufschrieb-section"
+        class="hidden pt-6 border-t-4 border-dashed border-sky-200 space-y-4 animate-pop">
+
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-3xl">📐</span>
+            <h4 class="text-2xl sm:text-3xl font-black text-slate-900">
+              Muster-Heftseite: So gehört es ins Englisch-Heft!
+            </h4>
+          </div>
+        </div>
+
+        <div
+          class="relative bg-white rounded-3xl border-4 border-slate-300 shadow-2xl p-6 sm:p-12 font-heft text-slate-900 text-xl sm:text-2xl heft-linien">
+
+          <div class="absolute left-8 top-0 bottom-0 w-0.5 bg-rose-400 pointer-events-none hidden sm:block"></div>
+
+          <div class="sm:pl-10 text-blue-950 font-semibold">
+
+            <div class="flex items-center justify-between border-b border-slate-400/60">
+              <span class="font-sans-ui text-lg text-slate-700">English</span>
+              <span class="font-sans-ui text-lg text-slate-700">Friday, 11th December 2026</span>
+            </div>
+
+            <div class="pt-[40px]">
+              <span class="text-2xl sm:text-3xl font-black border-b-2 border-blue-950 inline-block leading-[38px]">
+                Simple Past (Vergangenheit)
+              </span>
+            </div>
+
+            <div class="pt-[40px]">yesterday, last week, last Sunday, two days ago</div>
+
+            <div class="pt-[40px] font-black"><u>1. Regular verbs (regelmäßig): Verb + ed</u></div>
+            <div class="pl-6">play → played</div>
+            <div class="pl-6">watch → watched</div>
+            <div class="pl-6">dance → danced</div>
+            <div class="pl-6">Yesterday I played football.</div>
+
+            <div class="pt-[40px] font-black"><u>2. Irregular verbs (unregelmäßig): eigene Form</u></div>
+            <div class="pl-6">go → went &nbsp;&nbsp; have → had &nbsp;&nbsp; see → saw &nbsp;&nbsp; eat → ate</div>
+            <div class="pl-6">Last week we went to the zoo.</div>
+
+            <div class="pt-[40px] font-black"><u>3. I / you / he / she / it / we / they played / went</u></div>
+
+            <div class="pt-[40px] font-black"><u>4. Questions: Did + Person + Grundform?</u></div>
+            <div class="pl-6">Did you play football yesterday?</div>
+            <div class="pl-6">Yes, I did. / No, I didn't.</div>
+            <div class="pl-6">Did Lisa go to the zoo?</div>
+            <div class="pl-6">Yes, she did. / No, she didn't.</div>
+
+            <div class="pt-[40px] font-black"><u>5. be → was / were</u></div>
+            <div class="pl-6">I / he / she / it was &nbsp;&nbsp; you / we / they were</div>
+            <div class="pl-6">Yesterday I was at home. Last week we were in London.</div>
+            <div class="pl-6">Were you at home yesterday?</div>
+            <div class="pl-6">Yes, I was. / No, I wasn't.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: TIMER FREI EINSTELLEN                                   -->
+  <!-- ============================================================== -->
+  <div id="timer-modal"
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border-2 border-slate-200 space-y-6 animate-pop">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-2xl font-black text-slate-900 flex items-center gap-2"><span>⏱️</span> Timer einstellen</h3>
+        <button onclick="closeTimerModal()"
+          class="w-12 h-12 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xl flex items-center justify-center transition">✕</button>
+      </div>
+      <div class="space-y-3">
+        <label class="block text-slate-700 font-bold text-lg">Minuten wählen:</label>
+        <div class="grid grid-cols-4 gap-2" id="timer-modal-grid"></div>
+      </div>
+      <button onclick="closeTimerModal()"
+        class="w-full py-4 bg-sky-600 hover:bg-sky-700 text-white font-black text-xl rounded-2xl shadow-lg transition">
+        Übernehmen & Schließen
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- JAVASCRIPT                                                     -->
+  <!-- ============================================================== -->
+  <script>
+    // -------------------------------------------------------------
+    // AUDIO ENGINE (Tone.js) & SPRACHAUSGABE (Web Speech API)
+    // -------------------------------------------------------------
+    let audioEnabled = true;
+    let synth = null;
+    let alertSynth = null;
+
+    function initAudio() {
+      if (synth) return;
+      try {
+        if (typeof Tone !== 'undefined') {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.02, decay: 0.1, sustain: 0.2, release: 0.3 }
+          }).toDestination();
+          alertSynth = new Tone.MembraneSynth().toDestination();
+        }
+      } catch (e) {
+        console.warn("Audio initialisation fallback", e);
+      }
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('audio-icon').textContent = audioEnabled ? '🔊' : '🔇';
+      if (audioEnabled) playSound('click');
+    }
+
+    function playSound(type) {
+      if (!audioEnabled) return;
+      try {
+        if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+          Tone.start();
+        }
+        initAudio();
+        const now = Tone.now();
+        if (type === 'click') {
+          if (synth) synth.triggerAttackRelease("C5", "32n", now, 0.2);
+        } else if (type === 'correct') {
+          if (synth) {
+            synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now, 0.4);
+            setTimeout(() => { if (synth) synth.triggerAttackRelease(["C6"], "8n"); }, 120);
+          }
+        } else if (type === 'wrong') {
+          if (synth) synth.triggerAttackRelease(["F3", "B2"], "8n", now, 0.3);
+        } else if (type === 'alert') {
+          if (alertSynth) alertSynth.triggerAttackRelease("C2", "4n", now, 0.8);
+        }
+      } catch (e) {
+        // Autoplay-Sperre still ignorieren
+      }
+    }
+
+    // Englische Aussprache über die Sprachausgabe des Geräts
+    function speak(text) {
+      if (!text || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-GB';
+      u.rate = 0.85;
+      const voice = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('en'));
+      if (voice) u.voice = voice;
+      window.speechSynthesis.speak(u);
+    }
+
+    // -------------------------------------------------------------
+    // PUNKTE & KONFETTI
+    // -------------------------------------------------------------
+    let totalScore = 0;
+    function addScore(points) {
+      totalScore += points;
+      const display = document.getElementById('score-display');
+      display.textContent = `${totalScore} Punkte`;
+      display.parentElement.classList.add('scale-110', 'bg-amber-200');
+      setTimeout(() => display.parentElement.classList.remove('scale-110', 'bg-amber-200'), 300);
+    }
+
+    function fireConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
+      }
+    }
+
+    // -------------------------------------------------------------
+    // SMARTBOARD-TIMER
+    // -------------------------------------------------------------
+    let timerDuration = 300;
+    let timerRemaining = 300;
+    let timerInterval = null;
+    let timerRunning = false;
+    const BTN_START = 'text-xs bg-sky-600 hover:bg-sky-700 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-sm';
+    const BTN_PAUSE = 'text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-sm';
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerDisplay() {
+      const display = document.getElementById('smartboard-timer-display');
+      display.textContent = formatTime(timerRemaining);
+      if (timerRemaining <= 30 && timerRunning) {
+        display.classList.add('text-rose-600', 'animate-pulse');
+      } else {
+        display.classList.remove('text-rose-600', 'animate-pulse');
+      }
+    }
+
+    function toggleSmartboardTimer() {
+      initAudio();
+      playSound('click');
+      const btn = document.getElementById('timer-toggle-btn');
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = 'Start';
+        btn.className = BTN_START;
+        updateTimerDisplay();
+      } else {
+        if (timerRemaining <= 0) timerRemaining = timerDuration;
+        timerRunning = true;
+        btn.textContent = 'Pause';
+        btn.className = BTN_PAUSE;
+        timerInterval = setInterval(() => {
+          if (timerRemaining > 0) {
+            timerRemaining--;
+            updateTimerDisplay();
+            if (timerRemaining === 10 || timerRemaining === 5 || timerRemaining === 0) playSound('alert');
+            if (timerRemaining === 0) {
+              clearInterval(timerInterval);
+              timerRunning = false;
+              btn.textContent = 'Start';
+              btn.className = BTN_START;
+              updateTimerDisplay();
+              fireConfetti();
+            }
+          }
+        }, 1000);
+      }
+    }
+
+    function resetSmartboardTimer() {
+      playSound('click');
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerRemaining = timerDuration;
+      const btn = document.getElementById('timer-toggle-btn');
+      btn.textContent = 'Start';
+      btn.className = BTN_START;
+      updateTimerDisplay();
+    }
+
+    function setTimerDuration(seconds) {
+      timerDuration = seconds;
+      resetSmartboardTimer();
+    }
+
+    function adjustTimerSeconds(amount) {
+      playSound('click');
+      timerRemaining = Math.max(10, timerRemaining + amount);
+      updateTimerDisplay();
+    }
+
+    function openTimerModal() {
+      playSound('click');
+      document.getElementById('timer-modal').classList.remove('hidden');
+    }
+
+    function closeTimerModal() {
+      document.getElementById('timer-modal').classList.add('hidden');
+    }
+
+    function setCustomTimer(mins) {
+      setTimerDuration(mins * 60);
+      closeTimerModal();
+    }
+
+    (function buildTimerModal() {
+      const grid = document.getElementById('timer-modal-grid');
+      [1, 3, 5, 10, 15, 20, 30, 45].forEach(m => {
+        const b = document.createElement('button');
+        b.className = 'p-3 bg-slate-100 hover:bg-sky-100 border border-slate-300 rounded-xl font-bold text-lg transition active:scale-95';
+        b.textContent = `${m} Min`;
+        b.onclick = () => setCustomTimer(m);
+        grid.appendChild(b);
+      });
+    })();
+
+    // -------------------------------------------------------------
+    // HEADER-SCHRUMPF-FUNKTION
+    // -------------------------------------------------------------
+    let headerCollapsed = false;
+    function toggleHeaderCollapse() {
+      playSound('click');
+      headerCollapsed = !headerCollapsed;
+      document.getElementById('header-phase-nav').classList.toggle('hidden', headerCollapsed);
+      document.getElementById('header-timer-presets').classList.toggle('hidden', headerCollapsed);
+      document.getElementById('collapse-icon').textContent = headerCollapsed ? '▼' : '▲';
+      document.getElementById('collapse-text').textContent = headerCollapsed ? 'Erweitern' : 'Schrumpfen';
+    }
+
+    // -------------------------------------------------------------
+    // PHASEN-NAVIGATION
+    // -------------------------------------------------------------
+    const NAV_INACTIVE = 'phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-white text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-2 whitespace-nowrap';
+    const NAV_ACTIVE = 'phase-nav-btn px-4 py-2 rounded-xl text-sm sm:text-base font-bold transition bg-sky-600 text-white shadow flex items-center gap-2 whitespace-nowrap';
+
+    function switchPhase(phaseId) {
+      playSound('click');
+      document.querySelectorAll('.phase-container').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.phase-nav-btn').forEach(btn => btn.className = NAV_INACTIVE);
+      document.getElementById(`phase-${phaseId}`).classList.remove('hidden');
+      document.getElementById(`nav-phase-${phaseId}`).className = NAV_ACTIVE;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Helfer für Feedback-Boxen
+    function showFeedback(el, ok, html) {
+      el.classList.remove('hidden');
+      el.className = ok
+        ? 'p-4 rounded-2xl font-sans-ui text-xl font-bold bg-emerald-100 text-emerald-950 border-2 border-emerald-300 animate-pop'
+        : 'p-4 rounded-2xl font-sans-ui text-xl font-bold bg-rose-100 text-rose-950 border-2 border-rose-300 animate-pop';
+      el.innerHTML = html;
+    }
+
+    // -------------------------------------------------------------
+    // PHASE 1: SZENEN-PLAYER
+    // -------------------------------------------------------------
+    let currentScene = 1;
+    let einstiegSolved = false;
+    const sceneStyles = {
+      2: ['border-emerald-300', 'bg-emerald-50', 'ring-4', 'ring-emerald-300'],
+      3: ['border-orange-300', 'bg-orange-50', 'ring-4', 'ring-orange-300']
+    };
+
+    function revealNextScene() {
+      if (currentScene >= 3) return;
+      playSound('click');
+      currentScene++;
+      const card = document.getElementById(`scene-card-${currentScene}`);
+      card.classList.remove('opacity-30', 'border-slate-200', 'bg-slate-50');
+      card.classList.add('animate-pop', ...sceneStyles[currentScene]);
+      if (currentScene === 3) {
+        document.getElementById('scene-question-box').classList.remove('hidden');
+        document.getElementById('scene-next-btn').classList.add('hidden');
+        addScore(10);
+      }
+    }
+
+    function resetScenes() {
+      playSound('click');
+      currentScene = 1;
+      [2, 3].forEach(n => {
+        const card = document.getElementById(`scene-card-${n}`);
+        card.classList.remove('animate-pop', ...sceneStyles[n]);
+        card.classList.add('opacity-30', 'border-slate-200', 'bg-slate-50');
+      });
+      document.getElementById('scene-question-box').classList.add('hidden');
+      document.getElementById('scene-next-btn').classList.remove('hidden');
+      document.getElementById('einstieg-feedback').classList.add('hidden');
+      document.querySelectorAll('.einstieg-btn').forEach(b => b.classList.remove('ring-4', 'ring-emerald-500', 'ring-rose-400'));
+    }
+
+    function checkEinstiegAnswer(isCorrect, btn) {
+      const box = document.getElementById('einstieg-feedback');
+      document.querySelectorAll('.einstieg-btn').forEach(b => b.classList.remove('ring-4', 'ring-emerald-500', 'ring-rose-400'));
+      if (isCorrect) {
+        playSound('correct');
+        fireConfetti();
+        if (!einstiegSolved) addScore(20);
+        einstiegSolved = true;
+        btn.classList.add('ring-4', 'ring-emerald-500');
+        showFeedback(box, true, '🎉 Genau! Es gibt <strong>zwei Sorten</strong> von Verben: <strong>regular verbs</strong> bekommen <strong>-ed</strong> (play → played). <strong>Irregular verbs</strong> haben eine eigene Form (go → went).');
+      } else {
+        playSound('wrong');
+        btn.classList.add('ring-4', 'ring-rose-400');
+        showFeedback(box, false, '❌ Nein, -ing gehört nicht zur Vergangenheit. Schaut euch <em>played</em> und <em>went</em> noch einmal genau an!');
+      }
+    }
+
+    // -------------------------------------------------------------
+    // PHASE 2: REGELN AUFDECKEN
+    // -------------------------------------------------------------
+    let rulesRevealed = 0;
+    const RULE_COUNT = 6;
+
+    function showRule(n) {
+      const card = document.getElementById(`rule-card-${n}`);
+      card.querySelector('.rule-body').classList.remove('hidden');
+      card.querySelector('.rule-lock').textContent = '✅';
+      card.classList.remove('border-slate-200');
+      card.classList.add('border-sky-300', 'shadow-md');
+    }
+
+    function updateRuleProgress() {
+      document.getElementById('rule-progress-text').textContent = `${rulesRevealed} / ${RULE_COUNT}`;
+      document.getElementById('rule-progress-bar').style.width = `${(rulesRevealed / RULE_COUNT) * 100}%`;
+      const btn = document.getElementById('rule-next-btn');
+      btn.classList.toggle('hidden', rulesRevealed >= RULE_COUNT);
+    }
+
+    function revealNextRule() {
+      if (rulesRevealed >= RULE_COUNT) return;
+      playSound('click');
+      rulesRevealed++;
+      showRule(rulesRevealed);
+      addScore(5);
+      updateRuleProgress();
+      document.getElementById(`rule-card-${rulesRevealed}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (rulesRevealed === RULE_COUNT) fireConfetti();
+    }
+
+    function revealAllRules() {
+      playSound('correct');
+      for (let i = 1; i <= RULE_COUNT; i++) showRule(i);
+      rulesRevealed = RULE_COUNT;
+      updateRuleProgress();
+    }
+
+    function resetRules() {
+      playSound('click');
+      for (let i = 1; i <= RULE_COUNT; i++) {
+        const card = document.getElementById(`rule-card-${i}`);
+        card.querySelector('.rule-body').classList.add('hidden');
+        card.querySelector('.rule-lock').textContent = '🔒';
+        card.classList.remove('border-sky-300', 'shadow-md');
+        card.classList.add('border-slate-200');
+      }
+      rulesRevealed = 0;
+      updateRuleProgress();
+    }
+
+    // -------------------------------------------------------------
+    // PHASE 3: VERB-MASCHINE
+    // -------------------------------------------------------------
+    const machineVerbs = [
+      { base: 'play', type: 'regular', past: 'played', de: 'spielen', sentence: 'Yesterday I <b>played</b> football.' },
+      { base: 'go', type: 'irregular', past: 'went', de: 'gehen / fahren', sentence: 'Last week we <b>went</b> to London.' },
+      { base: 'watch', type: 'regular', past: 'watched', de: 'anschauen', sentence: 'Last night Tom <b>watched</b> a film.' },
+      { base: 'have', type: 'irregular', past: 'had', de: 'haben', sentence: 'Yesterday I <b>had</b> pizza for lunch.' },
+      { base: 'dance', type: 'regular', past: 'danced', de: 'tanzen', sentence: 'Last Saturday Lisa <b>danced</b> at the party.' },
+      { base: 'see', type: 'irregular', past: 'saw', de: 'sehen', sentence: 'Two days ago we <b>saw</b> a big dog.' },
+      { base: 'help', type: 'regular', past: 'helped', de: 'helfen', sentence: 'Yesterday Mia <b>helped</b> her mum.' },
+      { base: 'eat', type: 'irregular', past: 'ate', de: 'essen', sentence: 'Last night I <b>ate</b> a burger.' },
+      { base: 'cook', type: 'regular', past: 'cooked', de: 'kochen', sentence: 'Yesterday Dad <b>cooked</b> spaghetti.' },
+      { base: 'buy', type: 'irregular', past: 'bought', de: 'kaufen', sentence: 'Last Monday Ben <b>bought</b> new shoes.' },
+      { base: 'live', type: 'regular', past: 'lived', de: 'wohnen', sentence: 'In 2020 we <b>lived</b> in Berlin.' },
+      { base: 'come', type: 'irregular', past: 'came', de: 'kommen', sentence: 'Yesterday my friend <b>came</b> to my house.' },
+      { base: 'be', type: 'irregular', past: 'was / were', de: 'sein', sentence: 'Yesterday I <b>was</b> at home. We <b>were</b> tired.' }
+    ];
+    machineVerbs.forEach(v => v.speak = v.sentence.replace(/<\/?b>/g, ''));
+
+    let currentVerb = null;
+    let machineStep = 0; // 0 = Grundform, 1 = abgestimmt, 2 = Form gebaut, 3 = Satz
+    let machineVoted = false;
+
+    (function buildVerbPicker() {
+      const picker = document.getElementById('verb-picker');
+      machineVerbs.forEach((v, i) => {
+        const b = document.createElement('button');
+        b.id = `verb-chip-${i}`;
+        b.className = 'verb-chip p-4 rounded-2xl bg-white/10 hover:bg-white/25 border-2 border-white/30 text-white font-black text-2xl transition active:scale-95';
+        b.textContent = v.base;
+        b.onclick = () => loadVerb(i);
+        picker.appendChild(b);
+      });
+    })();
+
+    function loadVerb(i) {
+      playSound('click');
+      currentVerb = machineVerbs[i];
+      machineStep = 0;
+      machineVoted = false;
+      document.querySelectorAll('.verb-chip').forEach(c => c.classList.remove('ring-4', 'ring-amber-300', 'bg-white/30'));
+      document.getElementById(`verb-chip-${i}`).classList.add('ring-4', 'ring-amber-300', 'bg-white/30');
+
+      document.getElementById('machine-empty').classList.add('hidden');
+      document.getElementById('machine-content').classList.remove('hidden');
+      const base = document.getElementById('m-base');
+      base.textContent = currentVerb.base;
+      base.classList.remove('animate-pop');
+      void base.offsetWidth;
+      base.classList.add('animate-pop');
+      document.getElementById('m-de').textContent = `(${currentVerb.de})`;
+      document.getElementById('m-vote-feedback').classList.add('hidden');
+      document.querySelectorAll('.vote-btn').forEach(b => b.classList.remove('ring-4', 'ring-emerald-500', 'ring-rose-400', 'opacity-50'));
+      ['m-step3', 'm-step4'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      });
+      document.getElementById('m-next-btn').classList.add('hidden');
+    }
+
+    function voteMachine(choice, btn) {
+      if (!currentVerb || machineVoted) return;
+      machineVoted = true;
+      machineStep = 1;
+      const ok = choice === currentVerb.type;
+      const fb = document.getElementById('m-vote-feedback');
+      document.querySelectorAll('.vote-btn').forEach(b => { if (b !== btn) b.classList.add('opacity-50'); });
+      if (ok) {
+        playSound('correct');
+        addScore(10);
+        btn.classList.add('ring-4', 'ring-emerald-500');
+        showFeedback(fb, true, currentVerb.type === 'regular'
+          ? `🎉 Richtig! <strong>${currentVerb.base}</strong> ist <strong>regular</strong>. Es bekommt einfach <strong>-ed</strong>.`
+          : `🎉 Richtig! <strong>${currentVerb.base}</strong> ist <strong>irregular</strong>. Es hat eine eigene Form.`);
+      } else {
+        playSound('wrong');
+        btn.classList.add('ring-4', 'ring-rose-400');
+        showFeedback(fb, false, currentVerb.type === 'regular'
+          ? `❌ Nicht ganz. <strong>${currentVerb.base}</strong> ist <strong>regular</strong> – es bekommt <strong>-ed</strong>.`
+          : `❌ Nicht ganz. <strong>${currentVerb.base}</strong> ist <strong>irregular</strong> – es steht in der Verbliste.`);
+      }
+      document.getElementById('m-next-btn').classList.remove('hidden');
+    }
+
+    function machineNextStep() {
+      if (!currentVerb) return;
+      playSound('click');
+      if (machineStep === 1) {
+        machineStep = 2;
+        const build = document.getElementById('m-build');
+        if (currentVerb.type === 'regular') {
+          const endsWithE = currentVerb.base.endsWith('e');
+          const ending = endsWithE ? 'd' : 'ed';
+          build.innerHTML = `
+            <span class="bg-sky-100 border-4 border-sky-300 rounded-2xl px-5 py-3 animate-pop">${currentVerb.base}</span>
+            <span class="text-slate-400">+</span>
+            <span class="bg-emerald-500 text-white rounded-2xl px-5 py-3 animate-pop">${ending}</span>
+            <span class="text-slate-400">=</span>
+            <span class="bg-emerald-100 border-4 border-emerald-400 rounded-2xl px-5 py-3 animate-pop">${currentVerb.base}<span class="ed">${ending}</span></span>
+            ${endsWithE ? '<span class="block w-full text-xl font-sans-ui text-amber-800 font-bold">⚠️ Endet auf -e → nur -d dazu!</span>' : ''}`;
+        } else {
+          build.innerHTML = `
+            <span class="bg-sky-100 border-4 border-sky-300 rounded-2xl px-5 py-3 animate-pop">${currentVerb.base}</span>
+            <span class="text-slate-400">→ 📖 →</span>
+            <span class="bg-orange-100 border-4 border-orange-400 rounded-2xl px-5 py-3 animate-pop"><span class="irr">${currentVerb.past}</span></span>
+            <span class="block w-full text-xl font-sans-ui text-orange-800 font-bold">Kein -ed! (nicht: <s>${currentVerb.base}ed</s>)</span>`;
+        }
+        const s3 = document.getElementById('m-step3');
+        s3.classList.remove('hidden');
+        s3.classList.add('flex');
+      } else if (machineStep === 2) {
+        machineStep = 3;
+        const cls = currentVerb.type === 'regular' ? 'ed' : 'irr';
+        document.getElementById('m-sentence').innerHTML = currentVerb.sentence.replace(/<b>(.*?)<\/b>/g, `<span class="${cls}">$1</span>`);
+        const s4 = document.getElementById('m-step4');
+        s4.classList.remove('hidden');
+        s4.classList.add('flex');
+        document.getElementById('m-next-btn').classList.add('hidden');
+        addScore(5);
+        speak(currentVerb.speak);
+      }
+    }
+
+    function resetMachine() {
+      playSound('click');
+      currentVerb = null;
+      machineStep = 0;
+      machineVoted = false;
+      document.querySelectorAll('.verb-chip').forEach(c => c.classList.remove('ring-4', 'ring-amber-300', 'bg-white/30'));
+      document.getElementById('machine-empty').classList.remove('hidden');
+      document.getElementById('machine-content').classList.add('hidden');
+    }
+
+    // Mini-Verbliste
+    const verbList = [
+      ['be', 'was / were', 'sein'], ['go', 'went', 'gehen'], ['have', 'had', 'haben'], ['see', 'saw', 'sehen'], ['eat', 'ate', 'essen'],
+      ['come', 'came', 'kommen'], ['buy', 'bought', 'kaufen'], ['get', 'got', 'bekommen'], ['make', 'made', 'machen'],
+      ['write', 'wrote', 'schreiben'], ['do', 'did', 'tun / machen']
+    ];
+
+    (function buildVerbList() {
+      const body = document.getElementById('verb-list-body');
+      verbList.forEach(([base, past, de], i) => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b-2 border-orange-100';
+        tr.innerHTML = `
+          <td class="p-3 text-sky-900">${base}</td>
+          <td class="p-2"><button id="vl-${i}" onclick="toggleVerbListCell(${i})"
+            class="vl-cell min-w-[200px] min-h-[56px] px-4 py-2 rounded-xl bg-orange-200 hover:bg-orange-300 text-orange-200 hover:text-orange-300 font-black text-2xl transition active:scale-95"
+            data-past="${past}">???</button></td>
+          <td class="p-3 font-sans-ui text-slate-600">${de}</td>`;
+        body.appendChild(tr);
+      });
+    })();
+
+    function setVerbListCell(i, open) {
+      const cell = document.getElementById(`vl-${i}`);
+      cell.dataset.open = open ? '1' : '';
+      if (open) {
+        cell.textContent = cell.dataset.past;
+        cell.className = 'vl-cell min-w-[200px] min-h-[56px] px-4 py-2 rounded-xl bg-white border-2 border-orange-400 text-orange-700 font-black text-2xl transition active:scale-95 animate-pop';
+      } else {
+        cell.textContent = '???';
+        cell.className = 'vl-cell min-w-[200px] min-h-[56px] px-4 py-2 rounded-xl bg-orange-200 hover:bg-orange-300 text-orange-800/40 font-black text-2xl transition active:scale-95';
+      }
+    }
+
+    function toggleVerbListCell(i) {
+      const cell = document.getElementById(`vl-${i}`);
+      const open = !cell.dataset.open;
+      playSound('click');
+      setVerbListCell(i, open);
+      if (open) {
+        addScore(2);
+        speak(`${verbList[i][0]}, ${verbList[i][1]}`);
+      }
+    }
+
+    function revealAllVerbList(open) {
+      playSound('click');
+      verbList.forEach((_, i) => setVerbListCell(i, open));
+    }
+
+    // -------------------------------------------------------------
+    // PHASE 4: FRAGE-WERKSTATT
+    // -------------------------------------------------------------
+    const qExamples = [
+      { label: 'Tom ⚽', person: 'Tom', past: 'played', base: 'play', rest: 'football yesterday', yes: 'Yes, he did.', no: "No, he didn't.", irregular: false },
+      { label: 'Lisa 🦁', person: 'Lisa', past: 'went', base: 'go', rest: 'to the zoo last Sunday', yes: 'Yes, she did.', no: "No, she didn't.", irregular: true },
+      { label: 'you 📺', person: 'you', past: 'watched', base: 'watch', rest: 'TV last night', yes: 'Yes, I did.', no: "No, I didn't.", irregular: false, personStatement: 'You' }
+    ];
+    qExamples.forEach(e => e.speak = `Did ${e.person} ${e.base} ${e.rest}? ${e.yes} ${e.no}`);
+
+    const qLabels = [
+      '📝 Das ist der Aussagesatz in der Vergangenheit.',
+      '1️⃣ <strong>Did</strong> kommt ganz nach vorne.',
+      '2️⃣ Dann kommt die <strong>Person</strong>.',
+      '3️⃣ Das Verb geht zurück in die <strong>Grundform</strong>! (did zeigt schon die Vergangenheit)',
+      '4️⃣ Der Rest des Satzes – und am Ende ein <strong>Fragezeichen</strong>.',
+      '5️⃣ Kurz antworten: <strong>Yes, … did.</strong> oder <strong>No, … didn\'t.</strong>'
+    ];
+    let qIndex = 0;
+    let qCurrentStep = 0;
+
+    (function buildQTabs() {
+      const tabs = document.getElementById('q-example-tabs');
+      qExamples.forEach((e, i) => {
+        const b = document.createElement('button');
+        b.id = `q-tab-${i}`;
+        b.className = 'q-tab px-5 py-3 rounded-xl font-black text-xl border-2 transition active:scale-95';
+        b.textContent = e.label;
+        b.onclick = () => { playSound('click'); qIndex = i; qCurrentStep = 0; renderQ(); };
+        tabs.appendChild(b);
+      });
+    })();
+
+    function tile(text, cls, extra = '') {
+      return `<span class="rounded-2xl px-4 py-2 border-4 ${cls} ${extra}">${text}</span>`;
+    }
+
+    function renderQ() {
+      const e = qExamples[qIndex];
+      document.querySelectorAll('.q-tab').forEach((b, i) => {
+        b.className = 'q-tab px-5 py-3 rounded-xl font-black text-xl border-2 transition active:scale-95 ' +
+          (i === qIndex ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100');
+      });
+      document.getElementById('q-step-label').innerHTML = qLabels[qCurrentStep];
+      const stage = document.getElementById('q-stage');
+      const s = qCurrentStep;
+      const pop = 'animate-pop';
+      let html = '';
+
+      if (s === 0) {
+        const verbCls = e.irregular ? 'irr' : 'ed';
+        html = tile(e.personStatement || e.person, 'bg-sky-100 border-sky-300') +
+          tile(`<span class="${verbCls}">${e.past}</span>`, 'bg-white border-slate-300') +
+          tile(e.rest + '.', 'bg-white border-slate-300');
+      } else {
+        html += tile('Did', 'bg-purple-600 text-white border-purple-700', s === 1 ? pop : '');
+        if (s >= 2) html += tile(e.person, 'bg-sky-100 border-sky-300', s === 2 ? pop : '');
+        if (s === 3) {
+          html += tile(`<s class="text-rose-500">${e.past}</s> ➜ ${e.base}`, 'bg-amber-50 border-amber-400', pop);
+        } else if (s >= 4) {
+          html += tile(e.base, 'bg-white border-slate-300 underline decoration-sky-400 decoration-4');
+        }
+        if (s >= 4) html += tile(e.rest + '?', 'bg-white border-slate-300', s === 4 ? pop : '');
+      }
+      stage.innerHTML = html;
+
+      const answers = document.getElementById('q-answers');
+      if (s >= 5) {
+        document.getElementById('q-yes').innerHTML = '✅ ' + e.yes.replace('did', '<span class="did">did</span>');
+        document.getElementById('q-no').innerHTML = '❌ ' + e.no.replace("didn't", '<span class="did">didn\'t</span>');
+        answers.classList.remove('hidden');
+      } else {
+        answers.classList.add('hidden');
+      }
+      document.getElementById('q-next-btn').classList.toggle('invisible', s >= 5);
+    }
+
+    function qStep(dir) {
+      const next = Math.min(5, Math.max(0, qCurrentStep + dir));
+      if (next === qCurrentStep) return;
+      playSound(next === 5 ? 'correct' : 'click');
+      qCurrentStep = next;
+      if (dir > 0) addScore(2);
+      if (next === 5) fireConfetti();
+      renderQ();
+    }
+
+    // Frage-Baukasten
+    const baukastenWords = ['pizza', 'ate', 'Did', 'yesterday?', 'you', 'eat'];
+    const baukastenTarget = ['Did', 'you', 'eat', 'pizza', 'yesterday?'];
+    let baukastenSequence = [];
+    let baukastenSolved = false;
+
+    function renderBaukasten() {
+      const pool = document.getElementById('baukasten-pool');
+      pool.innerHTML = '';
+      baukastenWords.forEach((w, i) => {
+        const used = baukastenSequence.includes(i);
+        const b = document.createElement('button');
+        b.className = 'p-4 min-w-[90px] rounded-2xl bg-purple-50 hover:bg-purple-100 border-2 border-purple-300 text-purple-950 font-black text-2xl sm:text-3xl transition active:scale-95' + (used ? ' opacity-25 pointer-events-none' : '');
+        b.textContent = w;
+        b.onclick = () => { playSound('click'); baukastenSequence.push(i); renderBaukasten(); };
+        pool.appendChild(b);
+      });
+
+      const res = document.getElementById('baukasten-result');
+      if (baukastenSequence.length === 0) {
+        res.innerHTML = '<span class="text-slate-400 font-normal italic text-xl sm:text-2xl font-sans-ui">Tippt die Wörter der Reihe nach an …</span>';
+      } else {
+        res.innerHTML = baukastenSequence.map(i => `<span class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 shadow-sm">${baukastenWords[i]}</span>`).join('');
+      }
+      document.getElementById('baukasten-check-box').classList.toggle('hidden', baukastenSequence.length !== baukastenTarget.length);
+    }
+
+    function resetBaukasten() {
+      playSound('click');
+      baukastenSequence = [];
+      document.getElementById('baukasten-feedback').classList.add('hidden');
+      renderBaukasten();
+    }
+
+    function checkBaukasten() {
+      const fb = document.getElementById('baukasten-feedback');
+      const words = baukastenSequence.map(i => baukastenWords[i]);
+      if (words.join(' ') === baukastenTarget.join(' ')) {
+        playSound('correct');
+        fireConfetti();
+        if (!baukastenSolved) addScore(30);
+        baukastenSolved = true;
+        showFeedback(fb, true, '🌟 Perfekt! <strong>Did you eat pizza yesterday?</strong> – Antwort: <em>Yes, I did.</em> oder <em>No, I didn\'t.</em>');
+        speak('Did you eat pizza yesterday?');
+      } else if (words.includes('ate')) {
+        playSound('wrong');
+        showFeedback(fb, false, '💡 Achtung, Falle! Nach <strong>did</strong> kommt die <strong>Grundform</strong>: <em>eat</em>, nicht <em>ate</em>.');
+      } else {
+        playSound('wrong');
+        showFeedback(fb, false, '💡 Fast! Denkt an die Reihenfolge: <strong>Did</strong> + <strong>Person</strong> + <strong>Grundform</strong> + Rest + ?');
+      }
+    }
+
+    // Klassen-Interview
+    const interviewQuestions = [
+      'Did you play football yesterday?', 'Did you watch TV last night?', 'Did you eat breakfast this morning?',
+      'Did you go to the cinema last week?', 'Did you see your grandma last Sunday?', 'Did you help at home yesterday?',
+      'Did you buy something last weekend?', 'Did you cook dinner yesterday?', 'Did you have pizza last week?',
+      'Did you dance at a party last year?'
+    ];
+    let interviewIndex = -1;
+
+    function nextInterview() {
+      playSound('click');
+      let n;
+      do { n = Math.floor(Math.random() * interviewQuestions.length); } while (n === interviewIndex && interviewQuestions.length > 1);
+      interviewIndex = n;
+      const q = interviewQuestions[n];
+      const el = document.getElementById('interview-question');
+      el.innerHTML = q.replace(/^Did/, '<span class="did">Did</span>');
+      el.classList.remove('animate-pop');
+      void el.offsetWidth;
+      el.classList.add('animate-pop');
+      speak(q);
+    }
+
+    function interviewAnswer(yes) {
+      if (interviewIndex < 0) return;
+      playSound('correct');
+      addScore(3);
+      speak(yes ? 'Yes, I did.' : "No, I didn't.");
+    }
+
+    // -------------------------------------------------------------
+    // PHASE 5: TRAININGSFÄLLE & HEFTAUFSCHRIEB
+    // -------------------------------------------------------------
+    const trainingCases = [
+      {
+        title: 'Regular oder irregular?', icon: '🔍',
+        question: 'Das Verb <strong>watch</strong> – welche Sorte ist das?',
+        options: ['regular (watched)', 'irregular (wotch)'], correct: 0,
+        right: '🎉 Richtig! <strong>watch → watched</strong>. Einfach -ed dran!',
+        wrong: '❌ Nicht ganz. „watch“ steht nicht in der Verbliste. Es bekommt einfach <strong>-ed</strong>.'
+      },
+      {
+        title: 'Die richtige Form', icon: '🏫',
+        question: '<span class="signal">Yesterday</span> I ______ to school. <span class="text-slate-500">(go)</span>',
+        options: ['goed', 'went', 'goes'], correct: 1,
+        right: '🎉 Super! <strong>go</strong> ist irregular: <strong>go → went</strong>.',
+        wrong: '❌ Vorsicht! <strong>go</strong> ist irregular. Schaut in die Verbliste!'
+      },
+      {
+        title: 'Regular verb mit -ed', icon: '🃏',
+        question: '<span class="signal">Last Sunday</span> we ______ cards. <span class="text-slate-500">(play)</span>',
+        options: ['play', 'played', 'playing'], correct: 1,
+        right: '🎉 Genau! <strong>play + ed = played</strong>. „Last Sunday“ zeigt: Vergangenheit!',
+        wrong: '❌ Achtet auf das Signalwort <strong>last Sunday</strong> – das ist Vergangenheit!'
+      },
+      {
+        title: 'Die richtige Frage', icon: '❓',
+        question: 'Welche Frage ist richtig?',
+        options: ['Did you played football?', 'Did you play football?', 'You did play football?'], correct: 1,
+        right: '🎉 Perfekt! Nach <strong>did</strong> kommt die <strong>Grundform</strong>: <em>play</em>.',
+        wrong: '❌ Denkt an die Regel: <strong>Did + Person + Grundform</strong> …?'
+      },
+      {
+        title: 'Die Kurzantwort', icon: '💬',
+        question: '<span class="did">Did</span> Anna see the film? – Ja!',
+        options: ['Yes, she saw.', 'Yes, she did.', 'Yes, she does.'], correct: 1,
+        right: '🎉 Super! Auf eine Frage mit <strong>did</strong> antworten wir mit <strong>did</strong>: <em>Yes, she did.</em>',
+        wrong: '❌ Fast! Die Frage beginnt mit <strong>Did</strong> – also antworten wir auch mit <strong>did</strong>.'
+      },
+      {
+        title: 'was oder were?', icon: '🦒',
+        question: '<span class="signal">Last Saturday</span> we ______ at the zoo. <span class="text-slate-500">(be)</span>',
+        options: ['was', 'were', 'did'], correct: 1,
+        right: '🎉 Richtig! <strong>we</strong> → <strong>were</strong>. (I / he / she / it → was)',
+        wrong: '❌ Nicht ganz. Merkt euch: <strong>I / he / she / it → was</strong>, <strong>you / we / they → were</strong>.'
+      }
+    ];
+    const solvedCases = new Set();
+
+    (function buildTraining() {
+      const wrap = document.getElementById('training-cases');
+      trainingCases.forEach((c, ci) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200 shadow-md space-y-5';
+        const cols = c.options.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3';
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="bg-sky-100 text-sky-800 font-black px-3 py-1 rounded-xl text-lg">Fall ${ci + 1}</span>
+              <h3 class="text-2xl sm:text-3xl font-black text-slate-900">${c.title}</h3>
+            </div>
+            <span class="text-3xl">${c.icon}</span>
+          </div>
+          <h4 class="text-2xl sm:text-3xl font-black text-slate-800">${c.question}</h4>
+          <div class="grid grid-cols-1 ${cols} gap-3">
+            ${c.options.map((o, oi) => `
+              <button onclick="checkTraining(${ci}, ${oi}, this)"
+                class="t-btn-${ci} p-4 min-h-[64px] bg-white hover:bg-slate-100 border-2 border-slate-200 rounded-2xl text-left text-xl sm:text-2xl font-bold transition active:scale-95">
+                ${String.fromCharCode(65 + oi)}) ${o}
+              </button>`).join('')}
+          </div>
+          <div id="train-feedback-${ci}" class="hidden"></div>`;
+        wrap.appendChild(card);
+      });
+    })();
+
+    function checkTraining(ci, oi, btn) {
+      const c = trainingCases[ci];
+      const ok = oi === c.correct;
+      document.querySelectorAll(`.t-btn-${ci}`).forEach(b => b.classList.remove('ring-4', 'ring-emerald-500', 'ring-rose-400', 'bg-emerald-50', 'bg-rose-50'));
+      btn.classList.add('ring-4', ok ? 'ring-emerald-500' : 'ring-rose-400', ok ? 'bg-emerald-50' : 'bg-rose-50');
+      showFeedback(document.getElementById(`train-feedback-${ci}`), ok, ok ? c.right : c.wrong);
+      if (ok) {
+        playSound('correct');
+        fireConfetti();
+        if (!solvedCases.has(ci)) addScore(25);
+        solvedCases.add(ci);
+      } else {
+        playSound('wrong');
+      }
+    }
+
+    function toggleHeftaufschrieb() {
+      playSound('click');
+      const section = document.getElementById('muster-heftaufschrieb-section');
+      const text = document.getElementById('heftaufschrieb-btn-text');
+      const willOpen = section.classList.contains('hidden');
+      section.classList.toggle('hidden', !willOpen);
+      text.textContent = willOpen ? 'Muster-Heftseite einklappen ▲' : 'Muster-Heftaufschrieb anzeigen';
+      if (willOpen) section.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // -------------------------------------------------------------
+    // INITIALISIERUNG
+    // -------------------------------------------------------------
+    if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+    updateTimerDisplay();
+    updateRuleProgress();
+    renderQ();
+    renderBaukasten();
+  </script>
+</body>
+
+</html>
